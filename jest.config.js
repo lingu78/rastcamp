@@ -19,7 +19,13 @@ module.exports = {
       transform: {
         '\\.ts$': ['babel-jest', { presets: [['babel-preset-expo', { jsxRuntime: 'automatic' }]] }],
       },
-      testPathIgnorePatterns: ['/node_modules/', '/work/', '/out/'],
+      // Anchored: GitHub's runners check out under /home/runner/work/, so a bare '/work/'
+      // pattern silently skipped every pipeline test in CI.
+      testPathIgnorePatterns: [
+        '/node_modules/',
+        '<rootDir>/data-pipeline/work/',
+        '<rootDir>/data-pipeline/out/',
+      ],
     },
   ],
 };

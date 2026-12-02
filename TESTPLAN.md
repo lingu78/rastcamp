@@ -1,7 +1,7 @@
 # Testplan – Rastcamp (manuell)
 
-Checklista för Linus och testare att gå igenom på sin egen telefon innan en release och under
-det slutna testet (Android) / TestFlight (iOS). Tar ca 20 minuter. Bocka av, och skriv ner
+Checklista för Linus och testare att gå igenom på sin egen iPhone innan en release och under
+TestFlight-testet. Tar ca 20 minuter. Bocka av, och skriv ner
 telefonmodell, OS-version och appversion (Mer → Appversion) om något inte stämmer.
 
 | Enhet | OS-version | Appversion | Datum | Testare |
@@ -32,11 +32,20 @@ telefonmodell, OS-version och appversion (Mer → Appversion) om något inte st�
 - [ ] Sök "camping" → träffar visas direkt (utan fördröjning). Sök utan å/ä/ö (t.ex. "ostersund") → hittar "Östersund".
 - [ ] Rensa sökningen med krysset.
 
+## 3b. Sök ort eller plats
+
+- [ ] Kartan: tryck på **Sök ort eller plats** → sök "are" → **Åre** (Ort · Sverige) visas överst. Tryck på den → kartan flyttar sig till Åre och en mörk ringmarkör visas.
+- [ ] **Närmast** visar nu "Avstånd från Åre" och sorterar efter avstånd därifrån. **Rensa** → tillbaka till din position.
+- [ ] Sök "helsingfors" → **Helsinki (Helsingfors)** hittas. Sök en by → den visas som "Ort · nära <stad> · <land>".
+- [ ] Sök på namnet på en camping → den syns under "Platser i appen"; tryck → detaljvyn öppnas och kartan flyttar sig dit.
+- [ ] Sökningen fungerar även i flygplansläge.
+
 ## 4. Detaljvy (F6)
 
 - [ ] Namnet visas (eller kategorinamnet om platsen saknar namn), kategori, avstånd och koordinater.
 - [ ] Bara fält som har data visas (avgift, öppettider, telefon, webbplats, el, dusch, toalett, vatten, tömning gråvatten/kassett, max antal, hundar, beskrivning).
-- [ ] **Navigera dit** öppnar Apple Kartor (iPhone) / Google Maps eller vald kartapp (Android) med vägbeskrivning dit.
+- [ ] **Navigera dit** med bara Apple Kartor installerat: Kartor öppnas direkt med bilrutten till platsen och knappen **Kör/Go** redo.
+- [ ] **Navigera dit** med Google Maps och/eller Waze installerat: en ruta "Navigera med" visar de installerade apparna + Avbryt; varje app öppnas med platsen som mål (Google Maps: bilrutt med Starta; Waze: navigeringen startar).
 - [ ] Telefonnummer går att ringa, webbplats öppnas i webbläsaren.
 - [ ] **Dela** öppnar delningsmenyn med namn, koordinater och kartlänk.
 - [ ] **Rapportera fel** öppnar openstreetmap.org i webbläsaren med en ny anteckning på platsen.
@@ -60,7 +69,7 @@ Slå på flygplansläge (och stäng av Wi-Fi), stäng appen helt och starta den 
 
 ## 7. Nekad platsbehörighet (F4)
 
-Gå till telefonens Inställningar → Rastcamp → Plats → **Aldrig** (iOS) / **Tillåt inte** (Android). Starta appen.
+Gå till telefonens Inställningar → Rastcamp → Plats → **Aldrig**. Starta appen.
 
 - [ ] Kartan startar över Skandinavien.
 - [ ] **Närmast** visar "Avstånd från kartans mittpunkt" och sorterar efter kartans mitt – panorera kartan till t.ex. Bergen och se att listan ändras.
@@ -84,4 +93,4 @@ Gå till telefonens Inställningar → Rastcamp → Plats → **Aldrig** (iOS) /
 ## Rapportera fel
 
 Skicka till Linus: vad du gjorde, vad som hände, vad du väntade dig, och gärna en skärmdump.
-Testare på Android rapporterar även via Play Butikens "Skicka feedback" på appsidan.
+TestFlight-testare kan också ta en skärmdump och välja **Dela beta-feedback**.

@@ -8,15 +8,18 @@ import i18n from '@/i18n';
 import { languagePreferenceStore } from '@/state/language';
 
 import { testPoiFile } from '../../test/fixtures';
+import { TestSafeArea } from '../../test/safeArea';
 
 const mockPush = jest.fn();
 jest.mock('expo-router', () => ({ useRouter: () => ({ push: mockPush }) }));
 
 async function renderMore() {
   await render(
-    <PoiDataProvider file={testPoiFile}>
-      <MoreScreen />
-    </PoiDataProvider>,
+    <TestSafeArea>
+      <PoiDataProvider file={testPoiFile}>
+        <MoreScreen />
+      </PoiDataProvider>
+    </TestSafeArea>,
   );
 }
 
@@ -52,7 +55,7 @@ describe('Mer tab (F10)', () => {
   });
 
   it('opens the licences and the privacy policy', async () => {
-    const openURL = jest.spyOn(Linking, 'openURL').mockResolvedValue(true);
+    const openURL = jest.spyOn(Linking, 'openURL').mockResolvedValue();
     await renderMore();
     await fireEvent.press(screen.getByRole('button', { name: 'Datakällor och licenser' }));
     expect(mockPush).toHaveBeenCalledWith('/licenses');
@@ -64,7 +67,11 @@ describe('Mer tab (F10)', () => {
 describe('licences screen', () => {
   it('contains the ODbL text and the bundled software', async () => {
     await i18n.changeLanguage('sv');
-    await render(<LicensesScreen />);
+    await render(
+      <TestSafeArea>
+        <LicensesScreen />
+      </TestSafeArea>,
+    );
     expect(screen.getByText('OpenStreetMap – platsdata / place data')).toBeOnTheScreen();
     const buttons = screen.getAllByRole('button', { name: 'Visa licenstext' });
     await fireEvent.press(buttons[0]!);

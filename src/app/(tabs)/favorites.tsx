@@ -1,6 +1,6 @@
 import { useRouter } from 'expo-router';
 import { useCallback, useMemo } from 'react';
-import { FlatList } from 'react-native';
+import { FlatList, StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { EmptyState } from '@/components/EmptyState';
@@ -9,12 +9,14 @@ import { usePoiData } from '@/data/DataProvider';
 import type { Poi } from '@/data/pois';
 import { favoriteToPoi, useFavorites } from '@/state/favorites';
 import { useReferencePoint } from '@/state/location';
+import { readableColumn, useSideInsets } from '@/theme/layout';
 import { haversine } from '@/utils/geo';
 
 /** Favourites (spec F8), nearest first. Uses fresh data when the POI still exists. */
 export default function FavoritesScreen() {
   const { t } = useTranslation();
   const router = useRouter();
+  const sideInsets = useSideInsets();
   const favorites = useFavorites();
   const { byKey } = usePoiData();
   const reference = useReferencePoint();
@@ -37,11 +39,18 @@ export default function FavoritesScreen() {
     return <EmptyState title={t('favorites.empty')} hint={t('favorites.emptyHint')} />;
   }
   return (
-    <FlatList
-      data={rows}
-      accessibilityLabel={t('favorites.listA11y')}
-      keyExtractor={(poi) => poi.key}
-      renderItem={({ item }) => <PoiRow poi={item} from={reference} onPress={openPoi} />}
-    />
+    <View style={[styles.flex, sideInsets]}>
+      <FlatList
+        data={rows}
+        contentContainerStyle={readableColumn}
+        accessibilityLabel={t('favorites.listA11y')}
+        keyExtractor={(poi) => poi.key}
+        renderItem={({ item }) => <PoiRow poi={item} from={reference} onPress={openPoi} />}
+      />
+    </View>
   );
 }
+
+const styles = StyleSheet.create({
+  flex: { flex: 1 },
+});

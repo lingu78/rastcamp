@@ -1,0 +1,97 @@
+name: iOS crash repro
+
+# Debugging aid: builds the iOS app for the simulator, starts it several times with lldb
+# attached and runs the location search, keeping backtraces if it crashes. Results are
+# pushed to the ios-repro-<commit> branch. Manual only (DECISIONS §17).
+on:
+  workflow_dispatch:
+    inputs:
+      runs:
+        description: Number of app starts
+        default: '6'
+      mode:
+        description: full = screenshot flow on a fresh install (app started under lldb), maestro = unchanged screenshot flow (Maestro reinstalls the app; lldb follows), reinstall = Maestro-style reinstall from a copy (deleted in the first half of the runs), search = only the search
+        default: reinstall
+      places_from:
+        description: Build with src/data/places.ts from this commit (empty = as checked out)
+        default: ''
+
+permissions:
+  contents: write
+
+concurrency:
+  group: ios-repro-${{ github.sha }}-${{ inputs.places_from }}
+  cancel-in-progress: true
+
+jobs:
+  ios:
+    runs-on: macos-latest
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v7
+      - name: Take places.ts from another commit
+        if: inputs.places_from != ''
+        run: |
+          git fetch --depth=1 origin "${{ inputs.places_from }}"
+          git checkout FETCH_HEAD -- src/data/places.ts
+          git log -1 --oneline FETCH_HEAD
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - name: Select newest Xcode
+        run: |
+          XCODE=$(ls -d /Applications/Xcode_*.app | sort -V | tail -1)
+          sudo xcode-select -s "$XCODE"
+          xcodebuild -version
+          df -h / && sysctl hw.memsize vm.swapusage
+      - run: npm ci || (sleep 20 && npm ci)
+      - run: npx expo prebuild --platform ios
+        env:
+          EXPO_NO_TELEMETRY: 1
+      - name: Build for simulator (Release, unsigned)
+        run: |
+          set -o pipefail
+          xcodebuild -workspace ios/Rastcamp.xcworkspace -scheme Rastcamp -configuration Release \
+            -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath build CODE_SIGNING_ALLOWED=NO build | tail -n 20
+          df -h /
+      - name: Boot the largest iPhone simulator
+        run: |
+          UDID=$(xcrun simctl list devices available -j | node -e '
+            const d = JSON.parse(require("fs").readFileSync(0, "utf8")).devices;
+            const all = Object.entries(d).filter(([r]) => r.includes("iOS")).flatMap(([r, ds]) => ds.map((x) => ({ ...x, r })));
+            const pick = all.filter((x) => /Pro Max/.test(x.name)).sort((a, b) => a.r.localeCompare(b.r, undefined, { numeric: true }) || a.name.localeCompare(b.name, undefined, { numeric: true })).pop();
+            console.log(pick.udid); console.error(pick.name, pick.r);')
+          echo "UDID=$UDID" >> "$GITHUB_ENV"
+          xcrun simctl boot "$UDID"
+          xcrun simctl bootstatus "$UDID" -b
+          xcrun simctl install "$UDID" build/Build/Products/Release-iphonesimulator/Rastcamp.app
+          sudo DevToolsSecurity -enable || true
+      - name: Install Maestro
+        run: |
+          curl -fsSL "https://get.maestro.mobile.dev" | bash
+          echo "$HOME/.maestro/bin" >> "$GITHUB_PATH"
+      - name: Start the app under lldb and search
+        timeout-minutes: 100
+        run: scripts/ios-repro/run.sh repro-out
+        env:
+          RUNS: ${{ inputs.runs || '6' }}
+          MODE: ${{ inputs.mode || 'reinstall' }}
+          MAESTRO_DRIVER_STARTUP_TIMEOUT: 600000
+      - name: App log
+        if: always()
+        run: |
+          mkdir -p repro-out
+          xcrun simctl spawn "$UDID" log show --last 90m --style compact \
+            --predicate 'process == "Rastcamp" OR process == "ReportCrash" OR (process == "SpringBoard" AND eventMessage CONTAINS "rastcamp")' \
+            | grep -v -E 'XC_kAXXCAttributeChildren|com.apple.dt.xctest' | tail -n 30000 > repro-out/rastcamp.log || true
+          ls -la repro-out
+      - name: Push to ios-repro
+        if: always()
+        run: |
+          find repro-out -size +20M -delete || true
+          scripts/push-dir.sh repro-out "ios-repro-${GITHUB_SHA::7}${PLACES_FROM:+-places-${PLACES_FROM::7}}"
+        env:
+          PLACES_FROM: ${{ inputs.places_from }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

@@ -28,6 +28,8 @@ Slogs upp 2026-10-09 (M1). Kontrollera igen innan M8 (första butiksbyggena).
 
 ---
 
+- **iOS-signering i CI (verifierat 2026-10-10 mot Expo-dokumentationen och eas-cli 24.12-källkoden):** `eas build --non-interactive` kan inte skapa det _första_ distributionscertifikatet eller registrera bundle-ID:t – det kräver en interaktiv körning en gång (`eas credentials:configure-build -p ios -e production`, Apple-ID + 2FA) på Linus dator. En App Store Connect-**teamnyckel med rollen Admin** lagras därefter hos EAS (via `eas credentials`) och används av både `eas submit` och icke-interaktiva byggen för att förnya provisioning-profilen; GitHub behöver bara `EXPO_TOKEN`. Appposten i App Store Connect skapas för hand (Apples API kan inte skapa appar) och dess numeriska Apple ID läggs som `ascAppId` i `eas.json` (krävs för icke-interaktiv submit). Android-nyckelarkivet skapas däremot automatiskt i CI. Integritetsmanifestet (Apples "required reason"-API:er, krav vid uppladdning) slås ihop av React Natives `pod install` från RN och beroendenas egna manifest (AsyncStorage, expo-file-system, expo-constants, expo-localization, expo-system-ui; MapLibre har eget i sitt ramverk) – inget `ios.privacyManifests` behövs om inte Apple anmärker (ITMS-91053). (M8)
+
 ## 2. Stack och projektstruktur
 
 - **Expo SDK 57 + React Native 0.86 + TypeScript strict** (plus `noUncheckedIndexedAccess`). New Architecture och Hermes är obligatoriska/standard i SDK 57. (M1)
@@ -164,4 +166,125 @@ Slogs upp 2026-10-09 (M1). Kontrollera igen innan M8 (första butiksbyggena).
 - **Starttid mäts från aktivitetsstarten** i logcat (`performance.now()` räknar från enhetens uppstart på Android). (M6)
 - **Emulatorns GPU-läge: Mesa (`-gpu lavapipe`).** Med SwiftShader (`swiftshader_indirect`, `software`) ritar MapLibre Native inga symbollager – varken ortnamn, klustersiffror eller ikoner – trots att typsnitten hämtas. Med Mesa ritas allt; röktestet och skärmdumparna kör därför på lavapipe. (M7)
 - **Känd begränsning – detaljbladet vid kallstart via djuplänk (Android):** öppnas appen _direkt_ på `rastcamp://place/…` mäter react-native-screens bladets behållare innan den fått sin höjd, och bladet blir en smal remsa. Öppnat på vanligt sätt (tryck i lista/karta) fungerar det. Appen delar aldrig sådana länkar (Dela ger en openstreetmap.org-länk), så det påverkar inte användare; röktestet öppnar detaljvyn genom att trycka i listan. (M7)
+- **Rörelsetext i Info.plist (`NSMotionUsageDescription`)** trots att appen aldrig läser rörelsedata: `expo-location` länkar CoreMotion (aktivitetsström), och App Store Connect avvisar då uppladdningen (ITMS-90683, första iOS-bygget). Texten säger ärligt att appen inte använder rörelsedata; den visas aldrig eftersom appen aldrig frågar. Ett test hindrar att den tas bort igen. (M8)
+- **`sharp` är ett valfritt beroende** (`optionalDependencies`): det används bara av hjälpskripten för ikoner, feature graphic och skärmdumpar. Första EAS-bygget föll i `npm ci` när sharp inte hittade sin förbyggda binär på EAS macOS-maskin och försökte kompilera från källkod; som valfritt beroende hoppas det över utan att stoppa bygget. (M8)
+- **EAS-byggloggar läses via GitHub Actions** (`eas.yml` → _logs_): utvecklingsmiljön når inte expo.dev, så arbetsflödet hämtar loggfilernas signerade adresser med `eas build:view --json`, packar upp dem (gzip/brotli) och skriver ut dem per byggfas. (M8)
 - **Systemdialoger i CI:** den långsamma emulatorn fick "Pixel Launcher isn't responding" över appen; `settings put global hide_error_dialogs 1` döljer dem. (M7)
+
+## 14. Ruttläge (önskemål 2026-10-10, vilande)
+
+Linus önskemål: välj mål (t.ex. 150 mil bort), max körtid per dag och typ av stopp → förslag på
+övernattning vid max körtid, rastplatser under dagen samt tömning/vatten per etapp. Beslut: v1.1 med
+en ruttjänst på nätet – därefter **lagt på is** ("vi droppar det för nu"). Underlag till nästa gång:
+
+- **OpenRouteService (HeiGIT):** gratisnivå 2 000 rutter/dygn och 40/min; attribution "© openrouteservice.org by HeiGIT | Map data © OpenStreetMap contributors". Villkoren förbjuder API-nyckeln i en klientapp ("an API key must not be used client-side in an application") – kräver en egen server/proxy (t.ex. Cloudflare Workers) eller att varje användare har egen nyckel. Källa: ORS FAQ (GIScience/openrouteservice docs).
+- **FOSSGIS/OSRM publika servrar:** ingen nyckel, "fair use" utan garantier, kan dras in när som helst.
+- **Geoapify:** gratisplan, kommersiell användning tillåten med attribution enligt deras FAQ; om nyckeln får ligga i en mobilapp är inte kontrollerat (sidan nåddes inte).
+- **Stadia Maps:** gratisplanen tillåter inte kommersiell användning.
+- Oavsett tjänst: start/mål lämnar telefonen → integritetspolicy och butikernas integritetsuppgifter måste uppdateras.
+
+## 15. Sök ort eller plats (önskemål 2026-10-12)
+
+- **Helt offline:** ortsnamnen tas ut ur samma Geofabrik-extrakt som platserna (eget osmium-pass, `data-pipeline/src/places.ts`) och följer med appen (`assets/data/places.json`). Ingen geokodningstjänst, inget konto, inget lämnar telefonen – integritetsuppgifterna är oförändrade.
+- **Vilka orter:** namngivna `place=city/town/village/hamlet/suburb`, öar och skärgårdar med Wikidata-koppling (Finland har tiotusentals namngivna holmar) samt `boundary=national_park`. Alternativa namn (`name:sv/fi/nb/en/se…`, `alt_name`) är sökbara, så "Helsingfors" hittar Helsinki. Mindre orter får "nära <stad>" (närmaste stad/tätort inom 50 km) för att skilja namnar åt.
+- **Rankning:** hela namnet → början av namnet → början av ord → delsträng; därefter ortstyp (stad före by), folkmängd och avstånd från användaren.
+- **Beteende:** vald ort flyttar kartan och visar en ringmarkör; "Närmast" mäter från orten tills man rensar. Inte sparad – efter omstart utgår appen från telefonens position igen. Ortsfilen läses in först när sökningen öppnas (inte vid start).
+
+## 16. Android pausad (2026-10-12)
+
+_Ersatt 2026-12-02 av §19: Android är struket helt._
+
+Linus beslut: bara iOS tills vidare. Android-röktestet körs inte längre automatiskt
+(`android.yml` startas bara för hand), skärmdumpsflödet tar bara iOS-bilder om man inte väljer
+Android, och EAS-arbetsflödet har iOS som standard. Ingen kod tas bort: appen är Expo och
+fungerar för båda plattformarna, Android-konfigurationen i `app.json`, Play-material i `store/`
+och CI:s bundle-test för Android ligger kvar så att Android kan återupptas utan omtag.
+
+## 17. Simulatorkrasch i skärmdumpsjobbet (2026-10-12)
+
+I iOS-simulatorn på GitHubs macOS-maskiner dog appen ibland (SIGBUS, SIGSEGV eller ett
+JS-fel inne i React) i skärmdumpsflödet – oftast när sökskärmen öppnades, men också i
+Närmast-sökningen. Utredningen (`ios-repro.yml`, `scripts/ios-repro/run.sh`):
+
+| Så installerades och startades appen                                                    | Krascher |
+| --------------------------------------------------------------------------------------- | -------- |
+| Från byggmappen, startad av skriptet, lldb ansluten (bara sökningen / hela flödet)      | 0 av 18  |
+| Maestro `launchApp clearState` (installerar om från en kopia av den installerade appen) | 7 av 13  |
+| Samma ominstallation som Maestro, startad med `simctl`, utan lldb                       | 5 av 6   |
+
+Kraschrapporterna från den sista raden avgör: tre krascher sker i `dyld_sim`
+(`DyldSharedCache::getUUID`, KERN_PROTECTION_FAILURE) – simulatorns egen laddare, innan
+någon appkod körs – och en i Hermes skräpsamlare (samma felkod). De tidigare rapporterna
+visade SIGSEGV i Hermes (`hermesBuiltinCopyDataProperties`) och "Cannot read property
+'tag' of undefined" inne i React, utan appkod i stacken. Slutsats: simulatormiljön på
+maskinerna är instabil efter en ominstallation; det är inte ett fel i appen. Build 4
+fungerar på Linus iPhone.
+
+- Skärmdumpsflödet kontrollerar före varje bild att appens skärm syns och gör upp till tre
+  försök per språk (`scripts/screenshots.sh`).
+- Sökindexet gjordes samtidigt lättare (en namnsträng, avkodning bara av träffar: 21 MB i
+  stället för 42 MB JS-minne, samma resultat för 937 testfrågor) – en förbättring i sig.
+- `ios-repro.yml` finns kvar som manuellt felsökningsjobb (lägen `full`, `maestro`,
+  `reinstall`, `search`; resultat på grenen `ios-repro-<commit>`).
+- Ses en krasch på en riktig telefon (TestFlight-feedback, kraschloggar i App Store Connect)
+  tas den upp med högsta prioritet.
+
+## 18. Navigera dit: välj kartapp, ingen egen navigering (önskemål 2026-12-02)
+
+Linus önskemål: navigering i appen, eller annars att Apple Kartor eller Google Maps öppnas med
+destinationen ifylld och redo att trycka Kör. Beslut: **ingen egen sväng-för-sväng-navigering**. Det
+kräver en ruttjänst med nyckel som inte får ligga i appen (§14), ett navigerings-SDK och att
+användarens position skickas till en tjänst, och kartapparna gör det bättre och gratis.
+
+- "Navigera dit" frågar iOS vilka kartappar som finns (`canOpenURL`, schemana `comgooglemaps` och
+  `waze` i `LSApplicationQueriesSchemes`). Finns bara Apple Kartor öppnas den direkt som förut; finns
+  Google Maps eller Waze visas en ruta "Navigera med" (Apple Kartor / Google Maps / Waze / Avbryt).
+- Apple Kartor: `maps.apple.com/?daddr=…&dirflg=d` (bilrutt, knappen Kör). Google Maps:
+  `comgooglemaps://?daddr=…&directionsmode=driving` (bilrutt, knappen Starta). Waze:
+  `waze://?ll=…&navigate=yes` (Waze startar navigeringen själv). Går appen inte att öppna används
+  Google Maps på webben.
+- Rutan är en vanlig dialog (`Alert`), inte ett åtgärdsblad: React Native förankrar åtgärdsblad bara
+  på iPad, och på en telefon med bred skärm (iPhone Duos inre skärm) skulle det visas som en popover
+  utan förankring.
+- Inget val sparas och ingen data lämnar appen förrän användaren själv valt en kartapp; integritets-
+  uppgifterna är oförändrade.
+
+## 19. Android struket (2026-12-02)
+
+Linus beslut: "droppa allt med Android". Appen görs bara för iPhone (inklusive iPhone Duo) och
+ges ut i App Store. Borttaget: Android-delen av `app.json` (paket, behörigheter, adaptiv ikon),
+Android i `eas.json`, Android-röktestet (`android.yml`, `scripts/android-smoke.sh`,
+`scripts/apk-size.sh`, `scripts/ci-free-disk.sh`), Android-jobbet i skärmdumpsflödet, Android-
+skärmdumparna, Play-grafiken (feature graphic, Play-ikon, `scripts/generate-feature-graphic.ts`),
+adaptiva ikoner, `store/google-data-safety.md`, materialet för Googles slutna test och
+produktionsansökan, Android-grenarna i "Navigera dit" och OkHttp i licenslistan. CI exporterar
+bara iOS-bundlen och EAS-arbetsflödet bygger bara iOS. Kvar som skydd: `android/` i
+`.gitignore`, `.prettierignore` och ESLints ignore-lista (om någon kör `expo prebuild` utan
+plattform). `KICKOFF_PROMPT.md` och historiken i PROGRESS/DECISIONS lämnas orörda.
+
+## 20. iPhone Duo (önskemål 2026-12-02)
+
+iPhone Duo är Apples vikbara iPhone (inre skärm 7,6", yttre 5,4"). Den yttre skärmen beter sig
+som en vanlig iPhone. Den inre skärmen är bred, följer inte appens tillåtna orienteringar, har
+marginaler i sidled och kan ändra storlek när telefonen viks. Apple: använd storleksklasser och
+behållarens storlek, inte skärm- eller orienteringsberoende layout. Expo: kräver SDK 58 och
+Xcode 27.1; egna JS-flikrader och rubriker fungerar men ritas "klassiskt" inom de säkra ytorna.
+
+- **SDK 58** (React Native 0.88.1) och EAS-bygge på senaste avbildningen (`image: latest` i
+  `eas.json`), som ger Xcode 27.1 (build 7: `macos-tahoe-26.6-xcode-27.1-simulator` enligt
+  byggloggen; build 5 med SDK 57 byggdes med Xcode 26.6).
+- **Sidomarginaler:** alla skärmar använder skärmens vänster- och högermarginaler
+  (`useSideInsets` i `src/theme/layout.ts`); kartans knappar, kompass och attribution håller sig
+  innanför dem.
+- **Bred skärm:** listor och text (Närmast, Favoriter, Mer, Licenser, sök, detaljvyn) ligger i en
+  centrerad spalt på högst 720 punkter (`readableColumn`), som Apples "readable content guide".
+  Kartans sökfält och filterknappar blir ett kort på högst 560 punkter till vänster, som i Apple
+  Kartor. På vanliga iPhones är skärmen smalare än så och inget ändras.
+- **Ingen orienteringslogik** någonstans i appen; `orientation: portrait` i `app.json` gäller den
+  yttre skärmen och vanliga iPhones (den inre skärmen bortser från den).
+- **"Navigera med"** är en dialog, inte ett åtgärdsblad (§18): ett åtgärdsblad skulle visas som
+  en popover utan förankring på den inre skärmen.
+- **Inte gjort (kan bli nästa steg):** delad vy med lista och detalj sida vid sida på den inre
+  skärmen, native flikrad (Expo Routers `NativeTabs`) som kan läggas lodrätt i kanten, och
+  hänsyn till vikningen när telefonen är halvöppen (den centrerade spalten kan då korsa vecket;
+  helt uppfälld är vecket inaktivt). `expo-hinge` behövs inte för det här.

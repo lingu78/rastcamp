@@ -37,7 +37,9 @@
     "noResults": "Inga platser matchar.",
     "rowA11y": "{{name}}, {{category}}, {{distance}} åt {{direction}}",
     "waitingForPosition": "Väntar på position … avstånd från kartans mittpunkt så länge",
-    "rowA11yUnnamed": "{{category}}, {{distance}} åt {{direction}}"
+    "rowA11yUnnamed": "{{category}}, {{distance}} åt {{direction}}",
+    "fromPlace": "Avstånd från {{place}}",
+    "choosePlace": "Välj ort"
   },
   "favorites": {
     "title": "Favoriter",
@@ -87,6 +89,7 @@
     "title": "Plats",
     "notFound": "Platsen hittades inte.",
     "navigate": "Navigera dit",
+    "navigateWith": "Navigera med",
     "saveFavorite": "Spara favorit",
     "removeFavorite": "Ta bort favorit",
     "share": "Dela",
@@ -97,6 +100,11 @@
     "distanceFrom": "{{distance}} {{direction}}",
     "shareMessage": "{{name}} ({{category}})",
     "dataSource": "Data: © OpenStreetMap contributors"
+  },
+  "navigationApps": {
+    "apple": "Apple Kartor",
+    "google": "Google Maps",
+    "waze": "Waze"
   },
   "fields": {
     "fee": "Avgift",
@@ -134,5 +142,34 @@
     "software": "Programvara med öppen källkod",
     "showText": "Visa licenstext",
     "hideText": "Dölj licenstext"
+  },
+  "search": {
+    "placeholder": "Sök ort eller plats",
+    "hint": "Sök på ort, stadsdel, ö, nationalpark eller namnet på en camping eller ställplats.",
+    "places": "Orter och områden",
+    "pois": "Platser i appen",
+    "noResults": "Inga träffar för ”{{query}}”.",
+    "clear": "Rensa",
+    "clearPlace": "Sluta visa platser nära {{place}}",
+    "near": "nära {{place}}",
+    "useMyPosition": "Visa platser nära min position",
+    "placeRowA11y": "{{name}}, {{details}}",
+    "loading": "Laddar orter …"
+  },
+  "placeTypes": {
+    "city": "Stad",
+    "town": "Tätort",
+    "village": "Ort",
+    "hamlet": "By",
+    "suburb": "Stadsdel",
+    "island": "Ö",
+    "archipelago": "Ögrupp",
+    "national_park": "Nationalpark"
+  },
+  "countries": {
+    "SE": "Sverige",
+    "NO": "Norge",
+    "FI": "Finland",
+    "DK": "Danmark"
   }
 }

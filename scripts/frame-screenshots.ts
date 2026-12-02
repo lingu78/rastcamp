@@ -1,10 +1,11 @@
 /**
  * Turns raw device screenshots (store/screenshots/raw/<platform>/<lang>/NN-name.png) into
  * store-ready images with a caption band (store/screenshots/final/<platform>/<lang>/…):
- *   android → 1080×1920 (9:16, Play requires ≤ 2:1)
- *   ios     → 1320×2868 (6.9" iPhone, required size)
+ *   ios     → 1320×2868 (6.9" iPhone)
+ *   ios-duo → 2007×2853 (iPhone Duo, inner display; required from April 2027 for apps built
+ *             with the iOS 27.1 SDK, and it earns the "made for iPhone Duo" badge)
  *
- *   node scripts/frame-screenshots.ts [android|ios ...]
+ *   node scripts/frame-screenshots.ts [ios] [ios-duo]   (targets without raw shots are skipped)
  */
 import { existsSync, readdirSync } from 'node:fs';
 import { mkdir } from 'node:fs/promises';
@@ -14,7 +15,7 @@ import { fileURLToPath } from 'node:url';
 import sharp from 'sharp';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
-const SIZES = { android: [1080, 1920], ios: [1320, 2868] } as const;
+const SIZES = { ios: [1320, 2868], 'ios-duo': [2007, 2853] } as const;
 type Platform = keyof typeof SIZES;
 
 export const CAPTIONS: Record<string, Record<'sv' | 'nb' | 'en', string>> = {
@@ -37,6 +38,11 @@ export const CAPTIONS: Record<string, Record<'sv' | 'nb' | 'en', string>> = {
     sv: 'Spara favoriter för resan',
     nb: 'Lagre favoritter for turen',
     en: 'Save favourites for the trip',
+  },
+  '06-search': {
+    sv: 'Sök ort – se vad som finns nära',
+    nb: 'Søk etter sted – se hva som er i nærheten',
+    en: "Search a town – see what's nearby",
   },
   '05-offline': {
     sv: 'Fungerar utan täckning',
@@ -80,10 +86,12 @@ async function frame(platform: Platform, lang: 'sv' | 'nb' | 'en', file: string)
   const caption = CAPTIONS[key]?.[lang] ?? '';
   const band = Math.round(H * 0.17);
   const margin = Math.round(W * 0.07);
-  const shotH = H - band - margin;
   const raw = sharp(join(ROOT, 'store/screenshots/raw', platform, lang, file));
   const meta = await raw.metadata();
-  const shotW = Math.round(((meta.width ?? W) / (meta.height ?? H)) * shotH);
+  // Fit the shot below the caption band, also when it is wide (iPhone Duo's inner display).
+  const aspect = (meta.width ?? W) / (meta.height ?? H);
+  const shotH = Math.round(Math.min(H - band - margin, (W - 2 * margin) / aspect));
+  const shotW = Math.round(aspect * shotH);
   const radius = Math.round(W * 0.05);
   const shot = await raw
     .resize(shotW, shotH)
@@ -117,7 +125,13 @@ async function frame(platform: Platform, lang: 'sv' | 'nb' | 'en', file: string)
   // sharp applies composite after flatten, so flatten in a second pass: the stores want
   // 24-bit PNGs without alpha.
   const composed = await sharp(Buffer.from(background))
-    .composite([{ input: shot, left: Math.round((W - shotW) / 2), top: band }])
+    .composite([
+      {
+        input: shot,
+        left: Math.round((W - shotW) / 2),
+        top: band + Math.round((H - band - margin - shotH) / 2),
+      },
+    ])
     .png()
     .toBuffer();
   await sharp(composed)
@@ -128,7 +142,7 @@ async function frame(platform: Platform, lang: 'sv' | 'nb' | 'en', file: string)
 }
 
 const platforms = (
-  process.argv.slice(2).length ? process.argv.slice(2) : ['android', 'ios']
+  process.argv.slice(2).length ? process.argv.slice(2) : ['ios', 'ios-duo']
 ) as Platform[];
 for (const platform of platforms) {
   for (const lang of ['sv', 'nb', 'en'] as const) {

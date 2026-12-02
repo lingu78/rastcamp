@@ -48,7 +48,7 @@ jobs:
       - name: Expo doctor
         run: npx --yes expo-doctor@latest
 
-      - name: Bundle smoke test (Android + iOS JS bundles)
-        run: npx expo export --platform android --platform ios --output-dir dist
+      - name: Bundle smoke test (iOS JS bundle)
+        run: npx expo export --platform ios --output-dir dist
         env:
           EXPO_NO_TELEMETRY: 1

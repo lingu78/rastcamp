@@ -14,7 +14,7 @@ import { palette } from '@/theme/colors';
 import { useColorSchemeName } from '@/theme/useTheme';
 
 // Deep links straight into a place still get the tabs underneath (so "close" has somewhere to go).
-export const unstable_settings = { initialRouteName: '(tabs)' };
+export const unstable_settings = { anchor: '(tabs)' };
 
 function navigationTheme(scheme: 'light' | 'dark'): Theme {
   const base = scheme === 'dark' ? DarkTheme : DefaultTheme;
@@ -59,6 +59,7 @@ export default function RootLayout() {
               headerShown: false,
             }}
           />
+          <Stack.Screen name="search" options={{ presentation: 'modal', headerShown: false }} />
           <Stack.Screen name="licenses" options={{ title: t('licenses.title') }} />
         </Stack>
       </PoiDataProvider>

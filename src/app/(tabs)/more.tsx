@@ -1,6 +1,6 @@
 import Constants from 'expo-constants';
 import { useRouter } from 'expo-router';
-import { Linking, ScrollView, StyleSheet } from 'react-native';
+import { Linking, ScrollView, StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { Row, Section } from '@/components/Section';
@@ -13,6 +13,7 @@ import {
   useLanguagePreference,
   type LanguagePreference,
 } from '@/state/language';
+import { readableColumn, useSideInsets } from '@/theme/layout';
 
 const LANGUAGE_OPTIONS: LanguagePreference[] = ['auto', 'sv', 'nb', 'en'];
 
@@ -23,6 +24,7 @@ const formatCount = (n: number) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '\
 export default function MoreScreen() {
   const { t } = useTranslation();
   const router = useRouter();
+  const sideInsets = useSideInsets();
   const preference = useLanguagePreference();
   const { version, pois } = usePoiData();
   const { source, checking, lastResult, checkNow } = useDataStatus();
@@ -45,66 +47,69 @@ export default function MoreScreen() {
   const status = resultText(lastResult);
 
   return (
-    <ScrollView contentContainerStyle={styles.content}>
-      <Section title={t('more.settings')}>
-        {LANGUAGE_OPTIONS.map((option, i) => (
+    <View style={[styles.flex, sideInsets]}>
+      <ScrollView contentContainerStyle={[styles.content, readableColumn]}>
+        <Section title={t('more.settings')}>
+          {LANGUAGE_OPTIONS.map((option, i) => (
+            <Row
+              key={option}
+              label={t(`language.${option}`)}
+              role="radio"
+              selected={preference === option}
+              onPress={() => setLanguagePreference(option)}
+              last={i === LANGUAGE_OPTIONS.length - 1}
+            />
+          ))}
+        </Section>
+        <Section title={t('more.units')}>
+          <Row label={t('more.units')} value={t('more.unitsKm')} last />
+        </Section>
+
+        <Section title={t('more.data')}>
           <Row
-            key={option}
-            label={t(`language.${option}`)}
-            role="radio"
-            selected={preference === option}
-            onPress={() => setLanguagePreference(option)}
-            last={i === LANGUAGE_OPTIONS.length - 1}
+            label={t('more.dataVersion', { version })}
+            value={source === 'downloaded' ? t('more.dataDownloaded') : t('more.dataBundled')}
           />
-        ))}
-      </Section>
-      <Section title={t('more.units')}>
-        <Row label={t('more.units')} value={t('more.unitsKm')} last />
-      </Section>
+          <Row label={t('more.placeCount')} value={formatCount(pois.length)} />
+          <Row
+            label={checking ? t('more.checking') : t('more.checkNow')}
+            onPress={() => void checkNow()}
+            last
+          />
+        </Section>
+        {status && !checking && (
+          <ThemedText
+            secondary
+            variant="caption"
+            accessibilityLiveRegion="polite"
+            style={styles.status}>
+            {status}
+          </ThemedText>
+        )}
 
-      <Section title={t('more.data')}>
-        <Row
-          label={t('more.dataVersion', { version })}
-          value={source === 'downloaded' ? t('more.dataDownloaded') : t('more.dataBundled')}
-        />
-        <Row label={t('more.placeCount')} value={formatCount(pois.length)} />
-        <Row
-          label={checking ? t('more.checking') : t('more.checkNow')}
-          onPress={() => void checkNow()}
-          last
-        />
-      </Section>
-      {status && !checking && (
-        <ThemedText
-          secondary
-          variant="caption"
-          accessibilityLiveRegion="polite"
-          style={styles.status}>
-          {status}
+        <Section title={t('more.about')}>
+          <Row label={t('more.licenses')} onPress={() => router.push('/licenses')} />
+          <Row
+            label={t('more.privacy')}
+            role="link"
+            onPress={() => void Linking.openURL(PRIVACY_POLICY_URL).catch(() => undefined)}
+          />
+          <Row label={t('more.version')} value={Constants.expoConfig?.version ?? '–'} last />
+        </Section>
+
+        <ThemedText secondary variant="caption" style={styles.footer}>
+          {t('more.privacyShort')}
         </ThemedText>
-      )}
-
-      <Section title={t('more.about')}>
-        <Row label={t('more.licenses')} onPress={() => router.push('/licenses')} />
-        <Row
-          label={t('more.privacy')}
-          role="link"
-          onPress={() => void Linking.openURL(PRIVACY_POLICY_URL).catch(() => undefined)}
-        />
-        <Row label={t('more.version')} value={Constants.expoConfig?.version ?? '–'} last />
-      </Section>
-
-      <ThemedText secondary variant="caption" style={styles.footer}>
-        {t('more.privacyShort')}
-      </ThemedText>
-      <ThemedText secondary variant="caption" style={styles.footer}>
-        {t('more.attribution')}
-      </ThemedText>
-    </ScrollView>
+        <ThemedText secondary variant="caption" style={styles.footer}>
+          {t('more.attribution')}
+        </ThemedText>
+      </ScrollView>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
+  flex: { flex: 1 },
   content: { padding: 16, gap: 20, paddingBottom: 40 },
   status: { marginTop: -12, paddingHorizontal: 4 },
   footer: { paddingHorizontal: 4 },

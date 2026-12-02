@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 
 import { ThemedText } from '@/components/ThemedText';
 import licenses from '@/legal/licenses.json';
+import { readableColumn, useSideInsets } from '@/theme/layout';
 import { useTheme } from '@/theme/useTheme';
 
 type Entry = { name: string; version?: string; license: string; url?: string; text: string };
@@ -49,10 +50,11 @@ function LicenseItem({ entry }: { entry: Entry }) {
 export default function LicensesScreen() {
   const { t } = useTranslation();
   const theme = useTheme();
+  const sideInsets = useSideInsets();
   return (
     <SectionList
-      style={{ backgroundColor: theme.background }}
-      contentContainerStyle={styles.content}
+      style={[{ backgroundColor: theme.background }, sideInsets]}
+      contentContainerStyle={[styles.content, readableColumn]}
       sections={[
         { title: t('licenses.data'), data: licenses.data as Entry[] },
         { title: t('licenses.software'), data: licenses.software as Entry[] },

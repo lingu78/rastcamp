@@ -10,9 +10,9 @@ Bockas av enligt "Definition of done" i SPEC.md §13. Senast uppdaterad: 2026-10
 | M4  | Lista, detalj, favoriter, sök | ✅ Klar         |
 | M5  | Datauppdatering & Mer-flik    | ✅ Klar         |
 | M6  | Polish                        | ✅ Klar¹        |
-| M7  | Butiksmaterial                | 🔄 Nästan klar² |
-| M8  | 🔑 Konton & första byggen     | 🔄 Pågår        |
-| M9  | Closed test / TestFlight      | ⬜              |
+| M7  | Butiksmaterial                | ✅ Klar         |
+| M8  | 🔑 Konton & första byggen     | 🔄 Pågår (iOS)  |
+| M9  | Closed test / TestFlight      | ⬜ (TestFlight) |
 | M10 | 🔑 Inskick                    | ⬜              |
 
 ---
@@ -28,7 +28,7 @@ Definition of done: _Expo-projekt, TypeScript strict, Expo Router med 4 flikar, 
 - [x] Ljust/mörkt tema med WCAG AA-testade färgtokens
 - [x] ESLint (eslint-config-expo) + Prettier
 - [x] Jest + React Native Testing Library: 43 tester (språkmappning, nyckelparitet, kontrast, flik-navigering sv/nb)
-- [x] GitHub Actions CI: lint, Prettier, typecheck, tester, expo-doctor, bundle-röktest Android+iOS
+- [x] GitHub Actions CI: lint, Prettier, typecheck, tester, expo-doctor, bundle-röktest (iOS; Android till 2026-12-02)
 - [x] Verifierat lokalt: `expo export` bygger Android- och iOS-bundles; `expo prebuild` ger targetSdk 36 / minSdk 24 / iOS 16.4 / iPhone-only / `CFBundleLocalizations` sv, nb, en
 - [x] Visuell kontroll via webbexport + Playwright (ljust/sv och mörkt/nb) – inga konsolfel
 - [x] `.gitignore` för hemligheter, nyckelfiler och genererade native-mappar
@@ -98,7 +98,7 @@ Definition of done: _Ikon, splash, mörkt läge, tillgänglighet, prestandamål 
 - [x] Tillgänglighet: etiketter på alla knappar/länkar, roller (button/link/radio/header), textskalning, WCAG AA-kontrast testad automatiskt
 - [x] Alla tester gröna (232 st)
 - [x] Starttid mäts i varje emulatorkörning (från aktivitetsstart: platsdata klar, kartstil laddad, karta renderad)
-- [ ] ¹ Målet kallstart < 3 s kan inte bekräftas i CI-emulatorn (mjukvaru-GPU, 2 kärnor: platsdata klar efter 2–3 s vid omstart, 7–9 s första gången; kartan väntar dessutom på nätet). Verifieras på en riktig mellanklass-Android enligt TESTPLAN.md under det slutna testet (M9).
+- [ ] ¹ Målet kallstart < 3 s kan inte bekräftas i CI-emulatorn (mjukvaru-GPU, 2 kärnor: platsdata klar efter 2–3 s vid omstart, 7–9 s första gången; kartan väntar dessutom på nätet). Verifieras på en riktig iPhone enligt TESTPLAN.md under TestFlight-testet (M9).
 
 ## M7 – Butiksmaterial
 
@@ -107,25 +107,50 @@ Definition of done: _Allt i avsnitt 9–10 klart i `store/`, integritetspolicy p
 - [x] Butikstexter sv/nb/en (namn, undertitel, kort/lång beskrivning, nyckelord, reklamtext, What's new) inom teckengränserna – `store/listing/`
 - [x] Notes for review (Apple, inkl. riktlinje 4.2) – `store/apple-review-notes.md`
 - [x] Apple App Privacy + Google Data safety + åldersgräns/IARC – `store/`
-- [x] Feature graphic 1024×500 (sv/nb/en) och Play-ikon 512²
+- [x] ~~Feature graphic 1024×500 (sv/nb/en) och Play-ikon 512²~~ – borttagna 2026-12-02 (Android struket)
 - [x] Integritetspolicy sv/nb/en (`site/privacy/`) + Pages-startsida och öppen-data-sida
 - [x] Material för slutet test och TestFlight (inbjudan, guide, påminnelser dag 7/12, svar till produktionsansökan) – `store/testing/`
-- [x] Skärmdumpar Android 1080×1920 sv/nb/en (5 st/språk) – `store/screenshots/final/android/`, metod i `store/screenshots/README.md`
-- [x] Skärmdumpar iPhone 6,9" (1320×2868) sv/nb/en – `store/screenshots/final/ios/` (nb, en: 5 st; sv: 4 st)
-- [ ] iOS sv `02-nearby` tas om (flikbytet hann inte ske; flödet rättat) – körs när repot är publikt (gratis Actions-minuter, M8 steg 1)
-- [ ] ² Integritetspolicy publicerad – kräver GitHub Pages + kontaktadress (🔑 M8 steg 1)
+- [x] ~~Skärmdumpar Android 1080×1920 sv/nb/en~~ – borttagna 2026-12-02 (Android struket)
+- [x] Skärmdumpar iPhone 6,9" (1320×2868) sv/nb/en (6 st/språk inkl. ortssökningen, tagna om 2026-10-12) – `store/screenshots/final/ios/`
+- [x] Integritetspolicy publicerad (sv/nb/en): <https://lingu78.github.io/rastcamp/privacy/>
 
 ## M8 – 🔑 Konton & första byggen
 
-Definition of done: _Android-bygge i Internal testing, iOS-bygge i TestFlight._
+Definition of done: _iOS-bygge i TestFlight._ (Android-bygge i Internal testing struket 2026-12-02.)
 
 - [x] Repot publikt, arbetsgrenen sammanslagen till `main` ([PR #1](https://github.com/lingu78/rastcamp/pull/1))
 - [x] Datapipelinen publicerad till `gh-pages`, GitHub Pages på: <https://lingu78.github.io/rastcamp/>
 - [x] Expo-konto + `EXPO_TOKEN`; EAS-projekt skapat i Actions: [@lingu78_app/rastcamp](https://expo.dev/accounts/lingu78_app/projects/rastcamp) (projectId i `app.json`)
-- [ ] Integritetspolicy publicerad (kräver repo-variabeln `CONTACT_EMAIL` + ny Data-körning)
-- [ ] Apple Developer Program (Linus väljer att börja med iOS) → app i App Store Connect → API-nyckel i EAS → iOS-bygge → TestFlight
-- [ ] Google Play Console → app → service account → Android-bygge → Internal testing (senare)
+- [x] Integritetspolicy publicerad med kontaktadress (repo-variabeln `CONTACT_EMAIL`; publiceringssteget fick först inte variabeln – rättat och testat)
+- [x] Apple Developer Program (Individual, team `MKSMHVZ5AM`); distributionscertifikat + App Store-profil skapade med `eas credentials:configure-build` (giltiga till 2027-10-10); App Store Connect API-nyckel (Admin) lagrad hos EAS
+- [x] App i App Store Connect: Rastcamp, `no.rastcamp.app`, Apple ID `6821287622` (`ascAppId` i `eas.json`)
+- [x] iOS-bygge i GitHub Actions (EAS) uppladdat till App Store Connect: build 1 föll på `sharp` i `npm ci` (rättat: valfritt beroende), build 2 avvisades av Apple – ITMS-90683, saknad `NSMotionUsageDescription` (rättat), **build 3** uppladdad 2026-10-10
+- [ ] Bygget behandlat av Apple och installerat via TestFlight på Linus iPhone
+- ✖ Android struket (Linus 2026-12-02; pausat sedan 2026-10-12): ingen Google Play, inget Android-bygge eller slutet test. Android-konfiguration, Android-arbetsflödet, Play-material och Android-skärmdumpar är borttagna (DECISIONS §19).
+
+## Tillägg efter M7 – Sök ort eller plats (önskemål 2026-10-12)
+
+- [x] Datapipeline: 91 100 ortsnamn ur OSM (stad, tätort, ort, by, stadsdel, kända öar och ögrupper, nationalparker) med alternativa namn och "nära <stad>"; `places.json` (3,9 MB, 1,4 MB gzip) följer med appen och uppdateras med `npm run data:update`
+- [x] Sökning helt offline, 1–35 ms per fråga på riktig data (rankning: hela namnet, början, ordbörjan, delsträng; sedan ortstyp, folkmängd, avstånd)
+- [x] Kartan: "Sök ort eller plats" → kartan flyttar sig, ringmarkör på orten; rensa-knapp
+- [x] Närmast: "Avstånd från <ort>" med Rensa, och "Välj ort"
+- [x] Sökningen hittar även appens egna platser på namn → detaljvy
+- [x] Tester (pipeline + app), TESTPLAN 3b, butikstexter, DECISIONS §15
+- [x] Ny TestFlight-build med sökningen (iOS build 4, uppladdad 2026-10-12)
+- [x] Krasch i iOS-simulatorn i skärmdumpsjobbet utredd: simulatormiljön på GitHubs maskiner är instabil efter en ominstallation (krascher även i `dyld_sim` innan appkod körs), inte ett appfel; build 4 fungerar på Linus iPhone (DECISIONS §17). Skärmdumpsflödet kontrollerar varje bild och gör om ett språk upp till tre gånger.
+- [x] Lättare sökindex: 21 MB JS-minne i stället för 42 MB, samma resultat, 3,4× snabbare
+- [x] iOS build 5 (1.0.0) uppladdad till App Store Connect 2026-10-12: lättare sökindex och Expo SDK 57-patchar (expo 57.0.28 m.fl.)
+
+## Tillägg 2026-12-02 – navigering, iPhone Duo, bara iOS
+
+- [x] "Navigera dit": välj Apple Kartor, Google Maps eller Waze (de som är installerade); öppnas med bilrutten klar. Ingen egen navigering (DECISIONS §18)
+- [x] Expo SDK 58 (React Native 0.88.1, React 19.3, Jest 30) – krävs för iPhone Duo
+- [x] CI kör nu även datapipelinens tester (de hoppades över i CI på grund av ett för brett ignoreringsmönster)
+- [x] Android struket helt (DECISIONS §19)
+- [x] iPhone Duo: sidomarginaler på alla skärmar, läsbar spalt (720 pt) och kartkort (560 pt) på bred skärm, EAS-bygge på senaste avbildningen (Xcode 27.1) – DECISIONS §20
+- [ ] iPhone Duo: kontroll i iPhone Duo-simulatorn (om GitHubs macOS-maskiner har den) och på en riktig iPhone Duo
+- [x] iOS build 7 (1.0.0) uppladdad till App Store Connect 2026-12-02 med ovanstående, byggd med Xcode 27.1 (iOS 27.1 SDK) på EAS. Byggnummer 6 räknades upp av en körning som hängde mot Apples API i 90 minuter och avbröts innan något byggdes
 
 ## Kända begränsningar i utvecklingsmiljön
 
-- Molnmiljön blockerar bl.a. `download.geofabrik.de`, `openfreemap.org`, `expo.dev`/`docs.expo.dev` och `play.google.com`. Påverkar M2 (PBF-nedladdning lokalt) och M3 (kartstil). Pipelinen kan ändå köras i GitHub Actions, som har fri nätåtkomst.
+- Molnmiljön blockerar bl.a. `download.geofabrik.de`, `openfreemap.org`, `expo.dev`/`docs.expo.dev` och tidigare `play.google.com`. Påverkar M2 (PBF-nedladdning lokalt) och M3 (kartstil). Pipelinen kan ändå köras i GitHub Actions, som har fri nätåtkomst.

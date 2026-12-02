@@ -1,4 +1,6 @@
 import { fireEvent, render, screen, within } from '@testing-library/react-native';
+import { StyleSheet } from 'react-native';
+import type { EdgeInsets } from 'react-native-safe-area-context';
 
 import NearbyScreen from '@/app/(tabs)/nearby';
 import { PoiDataProvider } from '@/data/DataProvider';
@@ -6,25 +8,29 @@ import type { PoiFile } from '@/data/schema';
 import i18n from '@/i18n';
 import { filterStore } from '@/state/filters';
 import { locationStore, mapCenterStore } from '@/state/location';
+import { searchedPlaceStore } from '@/state/searchedPlace';
 
 import { testPoiFile } from '../../test/fixtures';
+import { TestSafeArea } from '../../test/safeArea';
 
 const mockPush = jest.fn();
 jest.mock('expo-router', () => ({ useRouter: () => ({ push: mockPush, navigate: jest.fn() }) }));
 
-async function renderList(file: PoiFile = testPoiFile) {
+async function renderList(file: PoiFile = testPoiFile, insets?: Partial<EdgeInsets>) {
   await render(
-    <PoiDataProvider file={file}>
-      <NearbyScreen />
-    </PoiDataProvider>,
+    <TestSafeArea insets={insets}>
+      <PoiDataProvider file={file}>
+        <NearbyScreen />
+      </PoiDataProvider>
+    </TestSafeArea>,
   );
 }
 
 const rowLabels = () =>
   screen
     .getAllByRole('button')
-    .map((b) => b.props.accessibilityLabel as string)
-    .filter((l) => l.includes(' km '));
+    .map((b) => b.props.accessibilityLabel as string | undefined)
+    .filter((l): l is string => !!l?.includes(' km '));
 
 describe('Närmast list (F5, F11)', () => {
   beforeEach(async () => {
@@ -32,6 +38,7 @@ describe('Närmast list (F5, F11)', () => {
     filterStore.set([]);
     locationStore.set({ permission: 'granted', position: { lat: 59.33, lon: 18.06 } }); // Stockholm
     mockPush.mockClear();
+    searchedPlaceStore.set(null);
   });
 
   it('sorts by distance from the device position with name, category, km and direction', async () => {
@@ -78,5 +85,43 @@ describe('Närmast list (F5, F11)', () => {
     const row = screen.getByLabelText(/^Gasolbutiken/);
     expect(within(row).getByText('Gasolbutiken')).toBeOnTheScreen();
     expect(within(row).getByText('Gasol')).toBeOnTheScreen();
+  });
+
+  it('measures from a place chosen in the search until it is cleared', async () => {
+    searchedPlaceStore.set({
+      name: 'Oslo',
+      type: 'city',
+      lat: 59.91,
+      lon: 10.75,
+      country: 'NO',
+      near: null,
+    });
+    await renderList();
+    expect(screen.getByText('Avstånd från Oslo')).toBeOnTheScreen();
+    expect(rowLabels()[0]).toMatch(/^Bobilparkering Sentrum/);
+    await fireEvent.press(screen.getByRole('button', { name: 'Sluta visa platser nära Oslo' }));
+    expect(searchedPlaceStore.get()).toBeNull();
+    expect(screen.getByText('Avstånd från din position')).toBeOnTheScreen();
+  });
+
+  it('opens the location search', async () => {
+    await renderList();
+    await fireEvent.press(screen.getByRole('button', { name: 'Välj ort' }));
+    expect(mockPush).toHaveBeenCalledWith('/search');
+  });
+
+  it('keeps clear of side insets and stays a readable column on a wide display (iPhone Duo)', async () => {
+    await renderList(testPoiFile, { left: 40, right: 40 });
+    // Styles of the search field and everything around it, including the list's content container.
+    const styles = [];
+    for (let el = screen.getByLabelText('Sök på namn'); el; el = el.parent!) {
+      styles.push(
+        StyleSheet.flatten(el.props.style),
+        StyleSheet.flatten(el.props.contentContainerStyle),
+      );
+      if (!el.parent) break;
+    }
+    expect(styles).toContainEqual(expect.objectContaining({ paddingLeft: 40, paddingRight: 40 }));
+    expect(styles).toContainEqual(expect.objectContaining({ maxWidth: 720, alignSelf: 'center' }));
   });
 });

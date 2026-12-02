@@ -1,31 +1,30 @@
-import { fireEvent, render, screen } from '@testing-library/react-native';
-import { Alert } from 'react-native';
-import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { act, fireEvent, render, screen } from '@testing-library/react-native';
+import { Alert, StyleSheet } from 'react-native';
+import type { EdgeInsets } from 'react-native-safe-area-context';
 
 import MapScreen from '@/app/(tabs)/index';
 import { PoiDataProvider } from '@/data/DataProvider';
 import i18n from '@/i18n';
 import { filterStore } from '@/state/filters';
 import { locationStore } from '@/state/location';
+import { requestCamera, searchedPlaceStore } from '@/state/searchedPlace';
 
+import { cameraCalls } from '../../test/maplibreMock';
 import { testPoiFile } from '../../test/fixtures';
+import { TestSafeArea } from '../../test/safeArea';
 
+const mockPush = jest.fn();
 jest.mock('expo-router', () => ({
-  useRouter: () => ({ push: jest.fn(), navigate: jest.fn() }),
+  useRouter: () => ({ push: mockPush, navigate: jest.fn() }),
 }));
 
-const metrics = {
-  frame: { x: 0, y: 0, width: 390, height: 844 },
-  insets: { top: 47, left: 0, right: 0, bottom: 34 },
-};
-
-async function renderMap() {
+async function renderMap(insets?: Partial<EdgeInsets>) {
   await render(
-    <SafeAreaProvider initialMetrics={metrics}>
+    <TestSafeArea insets={insets}>
       <PoiDataProvider file={testPoiFile}>
         <MapScreen />
       </PoiDataProvider>
-    </SafeAreaProvider>,
+    </TestSafeArea>,
   );
 }
 
@@ -36,6 +35,8 @@ describe('map screen (F1–F4)', () => {
   beforeEach(async () => {
     filterStore.set([]);
     locationStore.set({ permission: 'undetermined', position: null });
+    searchedPlaceStore.set(null);
+    mockPush.mockClear();
     await i18n.changeLanguage('sv');
   });
 
@@ -81,5 +82,50 @@ describe('map screen (F1–F4)', () => {
     await renderMap();
     expect(screen.getByTestId('user-location')).toBeOnTheScreen();
     expect(screen.getByTestId('user-location-dot')).toBeOnTheScreen();
+  });
+
+  it('opens the location search from the search bar', async () => {
+    await renderMap();
+    await fireEvent.press(screen.getByRole('search', { name: 'Sök ort eller plats' }));
+    expect(mockPush).toHaveBeenCalledWith('/search');
+  });
+
+  it('shows the chosen place with a marker and lets you clear it', async () => {
+    searchedPlaceStore.set({
+      name: 'Åre',
+      type: 'village',
+      lat: 63.4,
+      lon: 13.08,
+      country: 'SE',
+      near: null,
+    });
+    await renderMap();
+    expect(screen.getByText('Åre')).toBeOnTheScreen();
+    expect(screen.getByTestId('searched-place')).toBeOnTheScreen();
+    await fireEvent.press(screen.getByRole('button', { name: 'Sluta visa platser nära Åre' }));
+    expect(searchedPlaceStore.get()).toBeNull();
+    expect(screen.queryByTestId('searched-place')).toBeNull();
+  });
+
+  it('flies to places requested by the search', async () => {
+    await renderMap();
+    cameraCalls.length = 0;
+    await act(() => requestCamera(63.4, 13.08, 13));
+    expect(cameraCalls).toContainEqual({
+      method: 'flyTo',
+      args: { center: [13.08, 63.4], zoom: 13, duration: 1000 },
+    });
+  });
+
+  it('keeps the map controls inside the side insets, as a card on a wide display', async () => {
+    await renderMap({ left: 30, right: 30 });
+    const styles = [];
+    for (let el = screen.getByRole('search'); el; el = el.parent!) {
+      styles.push(StyleSheet.flatten(el.props.style));
+      if (!el.parent) break;
+    }
+    expect(styles).toContainEqual(
+      expect.objectContaining({ paddingLeft: 30, paddingRight: 30, maxWidth: 560 }),
+    );
   });
 });
