@@ -271,10 +271,8 @@ behållarens storlek, inte skärm- eller orienteringsberoende layout. Expo: krä
 Xcode 27.1; egna JS-flikrader och rubriker fungerar men ritas "klassiskt" inom de säkra ytorna.
 
 - **SDK 58** (React Native 0.88.1) och EAS-bygge på senaste avbildningen (`image: latest` i
-  `eas.json`). Den 2 december 2026 är den senaste avbildningen fortfarande Xcode 26.6 (iOS 26.5
-  SDK, `macos-tahoe-26.5-xcode-26.6` enligt byggloggen), så build 7 körs i kompatibilitetsläge på
-  den inre skärmen. När EAS får en avbildning med Xcode 27.1 används den automatiskt i nästa
-  bygge, och då slår anpassningen igenom utan kodändring.
+  `eas.json`), som ger Xcode 27.1 (build 7: `macos-tahoe-26.6-xcode-27.1-simulator` enligt
+  byggloggen; build 5 med SDK 57 byggdes med Xcode 26.6).
 - **Sidomarginaler:** alla skärmar använder skärmens vänster- och högermarginaler
   (`useSideInsets` i `src/theme/layout.ts`); kartans knappar, kompass och attribution håller sig
   innanför dem.

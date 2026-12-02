@@ -147,9 +147,8 @@ Definition of done: _iOS-bygge i TestFlight._ (Android-bygge i Internal testing 
 - [x] Expo SDK 58 (React Native 0.88.1, React 19.3, Jest 30) – krävs för iPhone Duo
 - [x] CI kör nu även datapipelinens tester (de hoppades över i CI på grund av ett för brett ignoreringsmönster)
 - [x] Android struket helt (DECISIONS §19)
-- [x] iPhone Duo: sidomarginaler på alla skärmar, läsbar spalt (720 pt) och kartkort (560 pt) på bred skärm, EAS-bygge på senaste avbildningen – DECISIONS §20
+- [x] iPhone Duo: sidomarginaler på alla skärmar, läsbar spalt (720 pt) och kartkort (560 pt) på bred skärm, EAS-bygge på senaste avbildningen (Xcode 27.1) – DECISIONS §20
 - [ ] iPhone Duo: kontroll i iPhone Duo-simulatorn (om GitHubs macOS-maskiner har den) och på en riktig iPhone Duo
-- [ ] iPhone Duo: bygge med Xcode 27.1 – EAS senaste avbildning är ännu Xcode 26.6 (iOS 26.5 SDK), så appen körs i kompatibilitetsläge på den inre skärmen tills dess
 - [ ] Ny TestFlight-build (build 6) med ovanstående
 
 ## Kända begränsningar i utvecklingsmiljön
