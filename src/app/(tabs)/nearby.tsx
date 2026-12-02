@@ -14,6 +14,7 @@ import { nearbyRows } from '@/data/nearbyRows';
 import { useSelectedCategories, visibleCategories } from '@/state/filters';
 import { useLocationState, useReferencePoint } from '@/state/location';
 import { clearSearchedPlace } from '@/state/searchedPlace';
+import { readableColumn, useSideInsets } from '@/theme/layout';
 import { useTheme } from '@/theme/useTheme';
 
 /** "Närmast" (spec F5) + name search (F11). Works fully offline (F7). */
@@ -21,6 +22,7 @@ export default function NearbyScreen() {
   const { t } = useTranslation();
   const theme = useTheme();
   const router = useRouter();
+  const sideInsets = useSideInsets();
   const data = usePoiData();
   const selected = useSelectedCategories();
   const reference = useReferencePoint();
@@ -39,9 +41,10 @@ export default function NearbyScreen() {
   );
 
   return (
-    <View style={styles.flex}>
+    <View style={[styles.flex, sideInsets]}>
       <FlatList
         data={rows}
+        contentContainerStyle={readableColumn}
         keyExtractor={(poi) => poi.key}
         renderItem={({ item }) => <PoiRow poi={item} from={reference} onPress={openPoi} />}
         keyboardShouldPersistTaps="handled"

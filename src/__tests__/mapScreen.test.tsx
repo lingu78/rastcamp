@@ -1,6 +1,6 @@
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
-import { Alert } from 'react-native';
-import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { Alert, StyleSheet } from 'react-native';
+import type { EdgeInsets } from 'react-native-safe-area-context';
 
 import MapScreen from '@/app/(tabs)/index';
 import { PoiDataProvider } from '@/data/DataProvider';
@@ -11,24 +11,20 @@ import { requestCamera, searchedPlaceStore } from '@/state/searchedPlace';
 
 import { cameraCalls } from '../../test/maplibreMock';
 import { testPoiFile } from '../../test/fixtures';
+import { TestSafeArea } from '../../test/safeArea';
 
 const mockPush = jest.fn();
 jest.mock('expo-router', () => ({
   useRouter: () => ({ push: mockPush, navigate: jest.fn() }),
 }));
 
-const metrics = {
-  frame: { x: 0, y: 0, width: 390, height: 844 },
-  insets: { top: 47, left: 0, right: 0, bottom: 34 },
-};
-
-async function renderMap() {
+async function renderMap(insets?: Partial<EdgeInsets>) {
   await render(
-    <SafeAreaProvider initialMetrics={metrics}>
+    <TestSafeArea insets={insets}>
       <PoiDataProvider file={testPoiFile}>
         <MapScreen />
       </PoiDataProvider>
-    </SafeAreaProvider>,
+    </TestSafeArea>,
   );
 }
 
@@ -119,5 +115,17 @@ describe('map screen (F1–F4)', () => {
       method: 'flyTo',
       args: { center: [13.08, 63.4], zoom: 13, duration: 1000 },
     });
+  });
+
+  it('keeps the map controls inside the side insets, as a card on a wide display', async () => {
+    await renderMap({ left: 30, right: 30 });
+    const styles = [];
+    for (let el = screen.getByRole('search'); el; el = el.parent!) {
+      styles.push(StyleSheet.flatten(el.props.style));
+      if (!el.parent) break;
+    }
+    expect(styles).toContainEqual(
+      expect.objectContaining({ paddingLeft: 30, paddingRight: 30, maxWidth: 560 }),
+    );
   });
 });

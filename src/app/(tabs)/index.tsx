@@ -12,6 +12,7 @@ import { PoiMap, type PoiMapHandle } from '@/components/map/PoiMap';
 import type { Poi } from '@/data/pois';
 import { useSelectedCategories, visibleCategories } from '@/state/filters';
 import { requestLocationFromUser, useLocationState } from '@/state/location';
+import { MAP_PANEL_WIDTH } from '@/theme/layout';
 import { useTheme } from '@/theme/useTheme';
 
 export default function MapScreen() {
@@ -49,7 +50,12 @@ export default function MapScreen() {
         />
       </View>
 
-      <View style={[styles.top, { paddingTop: insets.top }]} pointerEvents="box-none">
+      <View
+        style={[
+          styles.top,
+          { paddingTop: insets.top, paddingLeft: insets.left, paddingRight: insets.right },
+        ]}
+        pointerEvents="box-none">
         <MapSearchBar />
         <FilterChips />
         {baseMapFailed && (
@@ -82,10 +88,12 @@ export default function MapScreen() {
         )}
       </View>
 
-      <View style={styles.bottomLeft} pointerEvents="box-none">
+      <View
+        style={[styles.bottomLeft, { left: 8 + insets.left, right: 84 + insets.right }]}
+        pointerEvents="box-none">
         <MapAttribution />
       </View>
-      <View style={styles.bottomRight}>
+      <View style={[styles.bottomRight, { right: 16 + insets.right }]}>
         <LocateButton onPress={onLocate} active={permission === 'granted' && position !== null} />
       </View>
     </View>
@@ -94,7 +102,8 @@ export default function MapScreen() {
 
 const styles = StyleSheet.create({
   flex: { flex: 1 },
-  top: { position: 'absolute', top: 0, left: 0, right: 0 },
+  // On a wide display (iPhone Duo's inner display) the controls form a card on the left.
+  top: { position: 'absolute', top: 0, left: 0, right: 0, maxWidth: MAP_PANEL_WIDTH },
   banner: {
     marginHorizontal: 12,
     marginTop: 4,

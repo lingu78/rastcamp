@@ -12,6 +12,7 @@ import type { Poi } from '@/data/pois';
 import type { AppLanguage } from '@/i18n/language';
 import { favoriteToPoi, toggleFavorite, useFavorites } from '@/state/favorites';
 import { useReferencePoint } from '@/state/location';
+import { readableColumn } from '@/theme/layout';
 import { useTheme } from '@/theme/useTheme';
 import { bearing, cardinal, formatDistance, haversine } from '@/utils/geo';
 import { mapLinkUrl, reportUrl } from '@/utils/links';
@@ -137,7 +138,9 @@ export default function PlaceScreen() {
   };
 
   return (
-    <ScrollView style={{ backgroundColor: theme.surface }} contentContainerStyle={styles.content}>
+    <ScrollView
+      style={{ backgroundColor: theme.surface }}
+      contentContainerStyle={[styles.content, readableColumn]}>
       <View style={styles.header}>
         <CategoryIcon category={poi.cat} size={48} />
         <View style={styles.headerText}>

@@ -1,4 +1,6 @@
 import { fireEvent, render, screen, within } from '@testing-library/react-native';
+import { StyleSheet } from 'react-native';
+import type { EdgeInsets } from 'react-native-safe-area-context';
 
 import NearbyScreen from '@/app/(tabs)/nearby';
 import { PoiDataProvider } from '@/data/DataProvider';
@@ -9,15 +11,18 @@ import { locationStore, mapCenterStore } from '@/state/location';
 import { searchedPlaceStore } from '@/state/searchedPlace';
 
 import { testPoiFile } from '../../test/fixtures';
+import { TestSafeArea } from '../../test/safeArea';
 
 const mockPush = jest.fn();
 jest.mock('expo-router', () => ({ useRouter: () => ({ push: mockPush, navigate: jest.fn() }) }));
 
-async function renderList(file: PoiFile = testPoiFile) {
+async function renderList(file: PoiFile = testPoiFile, insets?: Partial<EdgeInsets>) {
   await render(
-    <PoiDataProvider file={file}>
-      <NearbyScreen />
-    </PoiDataProvider>,
+    <TestSafeArea insets={insets}>
+      <PoiDataProvider file={file}>
+        <NearbyScreen />
+      </PoiDataProvider>
+    </TestSafeArea>,
   );
 }
 
@@ -103,5 +108,20 @@ describe('Närmast list (F5, F11)', () => {
     await renderList();
     await fireEvent.press(screen.getByRole('button', { name: 'Välj ort' }));
     expect(mockPush).toHaveBeenCalledWith('/search');
+  });
+
+  it('keeps clear of side insets and stays a readable column on a wide display (iPhone Duo)', async () => {
+    await renderList(testPoiFile, { left: 40, right: 40 });
+    // Styles of the search field and everything around it, including the list's content container.
+    const styles = [];
+    for (let el = screen.getByLabelText('Sök på namn'); el; el = el.parent!) {
+      styles.push(
+        StyleSheet.flatten(el.props.style),
+        StyleSheet.flatten(el.props.contentContainerStyle),
+      );
+      if (!el.parent) break;
+    }
+    expect(styles).toContainEqual(expect.objectContaining({ paddingLeft: 40, paddingRight: 40 }));
+    expect(styles).toContainEqual(expect.objectContaining({ maxWidth: 720, alignSelf: 'center' }));
   });
 });

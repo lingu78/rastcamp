@@ -31,7 +31,7 @@ jobs:
         with:
           node-version-file: .nvmrc
           cache: npm
-      - name: Select newest Xcode (SDK 57 needs ≥ 26.4)
+      - name: Select newest Xcode (SDK 58 needs Xcode 27; iPhone Duo support 27.1)
         run: |
           XCODE=$(ls -d /Applications/Xcode_*.app | sort -V | tail -1)
           sudo xcode-select -s "$XCODE"

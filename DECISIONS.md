@@ -261,3 +261,29 @@ produktionsansökan, Android-grenarna i "Navigera dit" och OkHttp i licenslistan
 bara iOS-bundlen och EAS-arbetsflödet bygger bara iOS. Kvar som skydd: `android/` i
 `.gitignore`, `.prettierignore` och ESLints ignore-lista (om någon kör `expo prebuild` utan
 plattform). `KICKOFF_PROMPT.md` och historiken i PROGRESS/DECISIONS lämnas orörda.
+
+## 20. iPhone Duo (önskemål 2026-12-02)
+
+iPhone Duo är Apples vikbara iPhone (inre skärm 7,6", yttre 5,4"). Den yttre skärmen beter sig
+som en vanlig iPhone. Den inre skärmen är bred, följer inte appens tillåtna orienteringar, har
+marginaler i sidled och kan ändra storlek när telefonen viks. Apple: använd storleksklasser och
+behållarens storlek, inte skärm- eller orienteringsberoende layout. Expo: kräver SDK 58 och
+Xcode 27.1; egna JS-flikrader och rubriker fungerar men ritas "klassiskt" inom de säkra ytorna.
+
+- **SDK 58** (React Native 0.88.1) och EAS-bygge på senaste avbildningen (`image: latest` i
+  `eas.json`) för att få Xcode 27.1.
+- **Sidomarginaler:** alla skärmar använder skärmens vänster- och högermarginaler
+  (`useSideInsets` i `src/theme/layout.ts`); kartans knappar, kompass och attribution håller sig
+  innanför dem.
+- **Bred skärm:** listor och text (Närmast, Favoriter, Mer, Licenser, sök, detaljvyn) ligger i en
+  centrerad spalt på högst 720 punkter (`readableColumn`), som Apples "readable content guide".
+  Kartans sökfält och filterknappar blir ett kort på högst 560 punkter till vänster, som i Apple
+  Kartor. På vanliga iPhones är skärmen smalare än så och inget ändras.
+- **Ingen orienteringslogik** någonstans i appen; `orientation: portrait` i `app.json` gäller den
+  yttre skärmen och vanliga iPhones (den inre skärmen bortser från den).
+- **"Navigera med"** är en dialog, inte ett åtgärdsblad (§18): ett åtgärdsblad skulle visas som
+  en popover utan förankring på den inre skärmen.
+- **Inte gjort (kan bli nästa steg):** delad vy med lista och detalj sida vid sida på den inre
+  skärmen, native flikrad (Expo Routers `NativeTabs`) som kan läggas lodrätt i kanten, och
+  hänsyn till vikningen när telefonen är halvöppen (den centrerade spalten kan då korsa vecket;
+  helt uppfälld är vecket inaktivt). `expo-hinge` behövs inte för det här.

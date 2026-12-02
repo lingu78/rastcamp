@@ -144,9 +144,11 @@ Definition of done: _iOS-bygge i TestFlight._ (Android-bygge i Internal testing 
 ## Tillägg 2026-12-02 – navigering, iPhone Duo, bara iOS
 
 - [x] "Navigera dit": välj Apple Kartor, Google Maps eller Waze (de som är installerade); öppnas med bilrutten klar. Ingen egen navigering (DECISIONS §18)
-- [x] Expo SDK 58 (React Native 0.88.1, React 19.3) – krävs för iPhone Duo
+- [x] Expo SDK 58 (React Native 0.88.1, React 19.3, Jest 30) – krävs för iPhone Duo
+- [x] CI kör nu även datapipelinens tester (de hoppades över i CI på grund av ett för brett ignoreringsmönster)
 - [x] Android struket helt (DECISIONS §19)
-- [ ] 🔄 iPhone Duo: layout för den inre skärmen (sidomarginaler, bred layout), bygge med Xcode 27.1, test i iPhone Duo-simulatorn
+- [x] iPhone Duo: sidomarginaler på alla skärmar, läsbar spalt (720 pt) och kartkort (560 pt) på bred skärm, EAS-bygge på senaste avbildningen (Xcode 27.1) – DECISIONS §20
+- [ ] iPhone Duo: kontroll i iPhone Duo-simulatorn (om GitHubs macOS-maskiner har den) och på en riktig iPhone Duo
 - [ ] Ny TestFlight-build (build 6) med ovanstående
 
 ## Kända begränsningar i utvecklingsmiljön

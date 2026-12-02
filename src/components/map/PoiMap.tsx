@@ -158,7 +158,7 @@ export function PoiMap({ visible, onSelectPoi, onBaseMapStatus, ref }: Props) {
       logo={false}
       compass
       // Below the search bar and the filter chips.
-      compassPosition={{ top: insets.top + 118, right: 12 }}
+      compassPosition={{ top: insets.top + 118, right: 12 + insets.right }}
       touchPitch={false}
       onRegionDidChange={(event) => {
         const { center, userInteraction } = event.nativeEvent;

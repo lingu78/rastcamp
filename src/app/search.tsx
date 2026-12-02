@@ -26,6 +26,7 @@ import {
   selectSearchedPlace,
   useSearchedPlace,
 } from '@/state/searchedPlace';
+import { readableColumn } from '@/theme/layout';
 import { useTheme } from '@/theme/useTheme';
 import { haversine } from '@/utils/geo';
 
@@ -100,8 +101,17 @@ export default function SearchScreen() {
   );
 
   return (
-    <View style={[styles.flex, { backgroundColor: theme.background, paddingTop: insets.top }]}>
-      <View style={styles.header}>
+    <View
+      style={[
+        styles.flex,
+        {
+          backgroundColor: theme.background,
+          paddingTop: insets.top,
+          paddingLeft: insets.left,
+          paddingRight: insets.right,
+        },
+      ]}>
+      <View style={[styles.header, readableColumn]}>
         <SearchField
           value={query}
           onChange={setQuery}
@@ -116,6 +126,7 @@ export default function SearchScreen() {
 
       <SectionList
         sections={sections}
+        contentContainerStyle={readableColumn}
         keyExtractor={(row) => (row.kind === 'place' ? `p${row.hit.place.id}` : row.poi.key)}
         keyboardShouldPersistTaps="handled"
         keyboardDismissMode="on-drag"
