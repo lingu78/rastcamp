@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
-# Takes the App Store screenshots on a running iOS simulator with Maestro, for sv, nb and en.
-# Raw screenshots → store/screenshots/raw/ios/<lang>/NN-name.png.
+# Takes the App Store screenshots on the booted iOS simulator with Maestro, for sv, nb and en.
+# Raw screenshots → store/screenshots/raw/<target>/<lang>/NN-name.png.
 # Then run: node scripts/frame-screenshots.ts  (adds captions, store size)
 #
-#   scripts/screenshots.sh
+#   scripts/screenshots.sh [ios|ios-duo]   (ios-duo: on the iPhone Duo simulator)
 set -euo pipefail
-PLATFORM=ios
+PLATFORM="${1:-ios}"
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 FLOW="$ROOT/store/screenshots/flows/screenshots.yaml"
 

@@ -22,9 +22,9 @@ concurrency:
 
 jobs:
   ios:
-    name: iOS (6.9" iPhone)
+    name: iOS (6.9" iPhone + iPhone Duo)
     runs-on: macos-latest
-    timeout-minutes: 90
+    timeout-minutes: 150
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -76,6 +76,28 @@ jobs:
             --predicate 'process == "Rastcamp" OR (process == "SpringBoard" AND eventMessage CONTAINS "rastcamp")' \
             | tail -n 20000 > "$dbg/rastcamp.log" || true
           ls -la "$dbg"
+      - name: Boot the iPhone Duo simulator (if this Xcode has one)
+        if: always()
+        run: |
+          xcodebuild -version | head -1
+          DUO=$(xcrun simctl list devices available -j | node -e '
+            const d = JSON.parse(require("fs").readFileSync(0, "utf8")).devices;
+            const all = Object.entries(d).filter(([r]) => r.includes("iOS")).flatMap(([r, ds]) => ds.map((x) => ({ ...x, r })));
+            const pick = all.filter((x) => /Duo/i.test(x.name)).sort((a, b) => a.r.localeCompare(b.r, undefined, { numeric: true })).pop();
+            if (pick) { console.log(pick.udid); console.error(pick.name, pick.r); }
+            else console.error("No iPhone Duo simulator. Available:", [...new Set(all.map((x) => x.name))].join(", "));')
+          [ -n "$DUO" ] || exit 0
+          xcrun simctl shutdown "$UDID" || true
+          xcrun simctl boot "$DUO"
+          xcrun simctl bootstatus "$DUO" -b
+          xcrun simctl status_bar "$DUO" override --time "9:41" --batteryState charged --batteryLevel 100 --cellularMode active --cellularBars 4 --wifiBars 3 || true
+          xcrun simctl install "$DUO" build/Build/Products/Release-iphonesimulator/Rastcamp.app
+          echo "DUO_UDID=$DUO" >> "$GITHUB_ENV"
+      - name: Screenshots on iPhone Duo
+        if: always() && env.DUO_UDID != ''
+        run: scripts/screenshots.sh ios-duo
+        env:
+          MAESTRO_DRIVER_STARTUP_TIMEOUT: 600000
       - run: node scripts/frame-screenshots.ts
         if: always()
       - name: Push to store-screenshots-ios
