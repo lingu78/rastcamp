@@ -88,48 +88,51 @@ Interna testare (upp till 100 personer i teamet) kräver ingen granskning. Exter
 till 10 000, via e-post eller en offentlig länk) kräver att Apple granskar det första bygget
 (Beta App Review). Texter för TestFlight: `store/testing/testflight.md`.
 
-## Steg 5 – Inskick till App Store (🔑, ca 1 timme första gången)
+## Steg 5 – Inskick till App Store (🔑)
 
-Allt underlag finns i repot; du klistrar in och trycker. Förutsättningar: supportsidan och
-integritetspolicyn är publicerade (<https://lingu78.github.io/rastcamp/support/> och
-<https://lingu78.github.io/rastcamp/privacy/> visar sidorna – publiceras av _Actions → Data → Run
-workflow_ på `main`, med _site_only_ ikryssat om bara sidorna ändrats)
-och det senaste bygget syns under TestFlight.
+Förutsättningar: supportsidan och integritetspolicyn är publicerade
+(<https://lingu78.github.io/rastcamp/support/>, <https://lingu78.github.io/rastcamp/privacy/> –
+publiceras av _Actions → Data → Run workflow_ på `main`, med _site_only_ om bara sidorna ändrats)
+och det senaste bygget är färdigbehandlat under TestFlight.
 
-App Store Connect → **Appar → Rastcamp**:
+**5.1 API-nyckel (🔑, en gång, ca 5 min).** Skicka aldrig nyckeln till Claude Code.
 
-1. **App Information** (vänstermenyn, gäller alla versioner)
-   - Språk (Localizable Information, uppe till höger): Svenska, Norska (Norsk bokmål) och
-     Engelska (UK, och gärna även USA med samma text). Per språk: **Name** `Rastcamp`,
-     **Subtitle** från `store/listing/<språk>.md`.
-   - **Privacy Policy URL**: `https://lingu78.github.io/rastcamp/privacy/` (alla språk).
-   - **Category**: Primary _Navigation_, Secondary _Travel_.
-   - **Content Rights**: _Yes, it contains third-party content_ → bocka i att du har rätt att
-     använda det (OpenStreetMap-data under ODbL, kartor från OpenMapTiles/OpenFreeMap; källorna
-     anges i appen under Mer → Datakällor och licenser).
-   - **Age Rating** → Set Up Age Ratings: svaren i `store/age-rating.md` (resultat 4+).
-2. **Pricing and Availability**: pris _Free_ (0), tillgänglig i alla länder (eller minst
-   Sverige, Norge, Finland och Danmark).
-3. **App Privacy** → Get Started: _No, we do not collect data from this app_ (se
-   `store/apple-privacy.md`) → Publish.
-4. **iOS App 1.0** (version under "iOS App"), per språk (byt språk uppe till höger):
-   - **Screenshots → iPhone 6.9" Display**: dra in `01`–`06` från
-     `store/screenshots/final/ios/<sv|nb|en>/` i den ordningen (1320×2868). Andra
-     iPhone-storlekar skalas ned automatiskt.
-   - **Screenshots → iPhone Duo**: dra in `01`–`06` från
-     `store/screenshots/final/ios-duo/<sv|nb|en>/` (1398×2034, yttre skärmen). Det ger märket
-     "optimerad för iPhone Duo" på produktsidan; från april 2027 krävs Duo-bilder för alla
-     inskick. Använd App Store Connects förhandsvisning för iPhone Duo för att se resultatet.
-   - **Promotional Text**, **Description**, **Keywords**: från `store/listing/<språk>.md`.
-   - **Support URL**: `https://lingu78.github.io/rastcamp/support/`; **Marketing URL** (valfri):
-     `https://lingu78.github.io/rastcamp/`.
-   - Endast på huvudspråket: **Copyright** `2026` + ditt namn (samma som säljarnamnet).
-   - **Build**: välj det senaste bygget (1.0.0 (11) eller nyare). Exportfrågan om kryptering är
-     redan besvarad i appen (`usesNonExemptEncryption: false`).
-   - **App Review Information**: avbocka _Sign-in required_, fyll i kontaktuppgifter och klistra
-     in texten i `store/apple-review-notes.md` under _Notes_.
-   - **Version Release**: _Automatically release this version_ (appen går live direkt när den
-     godkänts) eller _Manually_ om du vill välja dag.
+1. App Store Connect → _Users and Access_ → _Integrations_ → _App Store Connect API_ →
+   _Team Keys_ → **+**: namn `Rastcamp GitHub`, behörighet **App Manager** → _Generate_.
+2. **Download API Key** (`.p8`, går bara att ladda ned en gång). Notera **Key ID** (på raden) och
+   **Issuer ID** (överst).
+3. <https://github.com/lingu78/rastcamp/settings/secrets/actions> → **New repository secret**:
+   `ASC_KEY_ID`, `ASC_ISSUER_ID` och `ASC_KEY_P8` (hela filens innehåll, med
+   `-----BEGIN PRIVATE KEY-----`-raderna).
+4. Valfritt: fliken _Variables_ → `ASC_COPYRIGHT`, t.ex. `2026 Förnamn Efternamn` (samma namn som
+   säljaren).
+
+**5.2 Fyll i App Store Connect automatiskt.** _Actions → App Store Connect → Run workflow_
+(`.github/workflows/appstore.yml`, `scripts/appstore-connect.ts`). Det fyller i och skriver över:
+
+- per språk (svenska, norska, engelska UK och USA): namn, undertitel, integritetspolicyns adress,
+  beskrivning, nyckelord, reklamtext, support- och marknadsföringsadress – från
+  `store/listing/<språk>.md`
+- kategorier (Navigation, Travel) och åldersfrågorna (`store/age-rating.md`, 4+)
+- versionen: versionsnummer från `app.json`, släpps direkt efter godkännande, copyright (om
+  variabeln finns), det senaste färdiga bygget
+- App Review: anteckningarna i `store/apple-review-notes.md`, ingen inloggning krävs
+- skärmdumpar för iPhone 6,9" (`store/screenshots/final/ios/<språk>/`, i ordning `01`–`06`)
+
+Kör gärna först med _dry_run_ för att se vad som ändras. Loggen avslutas med det som återstår.
+
+**5.3 Det som Apples API saknar – i App Store Connect:**
+
+1. **App Privacy** → _Get Started_ → _No, we do not collect data from this app_ → _Publish_
+   (`store/apple-privacy.md`).
+2. **Pricing and Availability**: _Free_, alla länder (eller minst Sverige, Norge, Finland,
+   Danmark).
+3. **iOS App 1.0** → **Screenshots → iPhone Duo**, per språk: dra in `01`–`06` från
+   `store/screenshots/final/ios-duo/<sv|nb|en>/` (1398×2034, yttre skärmen; API:t har ingen
+   skärmtyp för iPhone Duo än). Ger märket "optimerad för iPhone Duo"; krävs för alla inskick från
+   april 2027. Granska med förhandsvisningen.
+4. **App Review Information**: kontaktuppgifter (namn, telefon, e-post). **Copyright** om
+   variabeln inte är satt.
 5. **Add for Review → Submit to App Review**. Granskningen tar oftast 1–2 dygn; du får mejl.
    Blir den avvisad: klistra in Apples meddelande här i chatten.
 

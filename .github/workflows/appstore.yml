@@ -1,0 +1,52 @@
+name: App Store Connect
+
+# Fills in App Store Connect from the repo: texts (sv/no/en), categories, age rating, version,
+# App Review notes, build and the 6.9" screenshots (scripts/appstore-connect.ts). Needs the
+# repository secrets ASC_KEY_ID, ASC_ISSUER_ID and ASC_KEY_P8 (an App Store Connect API key with
+# App Manager access, RELEASE.md step 5); optional repository variable ASC_COPYRIGHT.
+# Start from the Actions tab. Never submits for review – that stays a button in App Store Connect.
+on:
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: Read only – show what would change
+        type: boolean
+        default: false
+      screenshots:
+        description: Upload the screenshots too (replaces the ones there)
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+jobs:
+  metadata:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+      - name: Check secrets
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+        run: |
+          missing=""
+          [ -n "$ASC_KEY_ID" ] || missing="$missing ASC_KEY_ID"
+          [ -n "$ASC_ISSUER_ID" ] || missing="$missing ASC_ISSUER_ID"
+          [ -n "$ASC_KEY_P8" ] || missing="$missing ASC_KEY_P8"
+          [ -z "$missing" ] || { echo "::error::Missing repository secrets:$missing (RELEASE.md step 5)"; exit 1; }
+      - name: Fill in App Store Connect
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+          ASC_COPYRIGHT: ${{ vars.ASC_COPYRIGHT }}
+        run: >
+          node scripts/appstore-connect.ts
+          ${{ inputs.dry_run && '--dry-run' || '' }}
+          ${{ !inputs.screenshots && '--no-screenshots' || '' }}
