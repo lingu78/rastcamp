@@ -278,13 +278,43 @@ Xcode 27.1; egna JS-flikrader och rubriker fungerar men ritas "klassiskt" inom d
   innanför dem.
 - **Bred skärm:** listor och text (Närmast, Favoriter, Mer, Licenser, sök, detaljvyn) ligger i en
   centrerad spalt på högst 720 punkter (`readableColumn`), som Apples "readable content guide".
-  Kartans sökfält och filterknappar blir ett kort på högst 560 punkter till vänster, som i Apple
-  Kartor. På vanliga iPhones är skärmen smalare än så och inget ändras.
+  Kartans filterknappar blir ett kort på högst 560 punkter till vänster, som i Apple Kartor. På
+  vanliga iPhones är skärmen smalare än så och inget ändras.
 - **Ingen orienteringslogik** någonstans i appen; `orientation: portrait` i `app.json` gäller den
   yttre skärmen och vanliga iPhones (den inre skärmen bortser från den).
 - **"Navigera med"** är en dialog, inte ett åtgärdsblad (§18): ett åtgärdsblad skulle visas som
   en popover utan förankring på den inre skärmen.
 - **Inte gjort (kan bli nästa steg):** delad vy med lista och detalj sida vid sida på den inre
-  skärmen, native flikrad (Expo Routers `NativeTabs`) som kan läggas lodrätt i kanten, och
-  hänsyn till vikningen när telefonen är halvöppen (den centrerade spalten kan då korsa vecket;
+  skärmen och hänsyn till vikningen när telefonen är halvöppen (den centrerade spalten kan då korsa vecket;
   helt uppfälld är vecket inaktivt). `expo-hinge` behövs inte för det här.
+
+## 21. Liquid Glass och Apple Kartor som förebild (önskemål 2026-12-02)
+
+Linus jämförde appen med Apple Kartor på sin telefon: appen använde inte Liquid Glass, och
+menyerna satt inte där man väntar sig dem. Flikraden var en egen platt vit rad, filterknapparna
+klipptes av vid statusfältet i högerkanten och Närmast-listan fick en grå rand där bakgrunden
+borde fortsätta.
+
+- **Systemets flikrad** (Expo Routers `NativeTabs`, `expo-router/native-tabs`) i stället för en
+  egen: Liquid Glass på iOS 26 och senare, flyter över kartan, krymper när en lista rullas och
+  hanterar skärmens kanter själv. Ikonerna är SF Symbols (`map`, `location`, `star`,
+  `ellipsis`). Före iOS 26 blir det den vanliga genomskinliga flikraden.
+- **Sök är en egen knapp i flikraden** (`role="search"`), som i Apples appar med flikar (Musik,
+  Bilder, App Store): inom räckhåll för tummen, och sökfältet är systemets (i rubriken; på
+  iOS 26 nere vid flikraden). Sökfältet överst på kartan är borta; en vald ort visas som ett
+  glaschip på kartan ("Åre ✕"), som söker igen vid tryck. Apple Kartor har ingen flikrad och
+  lägger sökningen i ett blad längst ned; med fyra flikar är sökknappen motsvarigheten.
+- **Glas på kartan** (`expo-glass-effect`, `GlassSurface` i `src/components/Glass.tsx`):
+  filterknappar (vald kategori tonas i kategorins färg), "Centrera på mig", vald ort och
+  attributionen. Före iOS 26 samma kort som tidigare (vit yta, hårfin kant, skugga).
+- **Rubriker:** Närmast, Favoriter, Mer och Sök har systemets rubrik med stor titel i en egen
+  stack per flik (`TabStack`); på iOS 26 ritar systemet den genomskinlig med mjuk kant när
+  listan rullar under.
+- **Platsbladet** är systemets blad (som förut); på iOS 26 är innehållet genomskinligt så att
+  bladets Liquid Glass syns, med en rund glasknapp för Stäng, som i Apple Kartor.
+- **Kanter:** listorna har vit bakgrund ända ut i kanten; bara innehållet hålls innanför
+  sidomarginalerna (som systemets listor), så den grå randen är borta. Kartans knappar ligger
+  ovanför flikraden (den nedre marginalen inkluderar den).
+- **Inte gjort:** kontrollerna i kolumnen under statusfältet i högerkanten, som Apple Kartor gör
+  på den yttre skärmen. Det kräver Apples nya kantanpassade layoutytor, som React Native inte
+  exponerar; appen håller sig innanför den rektangulära säkra ytan.

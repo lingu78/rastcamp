@@ -4,7 +4,8 @@
     "map": "Map",
     "nearby": "Nearby",
     "favorites": "Favourites",
-    "more": "More"
+    "more": "More",
+    "search": "Search"
   },
   "categories": {
     "caravan_site": "Motorhome stop",

@@ -56,8 +56,8 @@ export default function MapScreen() {
           { paddingTop: insets.top, paddingLeft: insets.left, paddingRight: insets.right },
         ]}
         pointerEvents="box-none">
+        <FilterChips variant="glass" />
         <MapSearchBar />
-        <FilterChips />
         {baseMapFailed && (
           <View
             style={[styles.banner, { backgroundColor: theme.surface, borderColor: theme.border }]}
@@ -88,12 +88,16 @@ export default function MapScreen() {
         )}
       </View>
 
+      {/* The map runs under the tab bar; the bottom inset includes it. */}
       <View
-        style={[styles.bottomLeft, { left: 8 + insets.left, right: 84 + insets.right }]}
+        style={[
+          styles.bottomLeft,
+          { left: 8 + insets.left, right: 84 + insets.right, bottom: insets.bottom + 8 },
+        ]}
         pointerEvents="box-none">
         <MapAttribution />
       </View>
-      <View style={[styles.bottomRight, { right: 16 + insets.right }]}>
+      <View style={[styles.bottomRight, { right: 16 + insets.right, bottom: insets.bottom + 16 }]}>
         <LocateButton onPress={onLocate} active={permission === 'granted' && position !== null} />
       </View>
     </View>
@@ -102,7 +106,8 @@ export default function MapScreen() {
 
 const styles = StyleSheet.create({
   flex: { flex: 1 },
-  // On a wide display (iPhone Duo's inner display) the controls form a card on the left.
+  // Glass controls float over the map, as in Apple Maps. On a wide display (iPhone Duo's inner
+  // display) they keep to a column on the left.
   top: { position: 'absolute', top: 0, left: 0, right: 0, maxWidth: MAP_PANEL_WIDTH },
   banner: {
     marginHorizontal: 12,
@@ -122,6 +127,6 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   bannerButtonText: { fontSize: 15, fontWeight: '600' },
-  bottomLeft: { position: 'absolute', left: 8, right: 84, bottom: 8, alignItems: 'flex-start' },
-  bottomRight: { position: 'absolute', right: 16, bottom: 24 },
+  bottomLeft: { position: 'absolute', alignItems: 'flex-start' },
+  bottomRight: { position: 'absolute' },
 });

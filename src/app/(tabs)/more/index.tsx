@@ -14,6 +14,7 @@ import {
   type LanguagePreference,
 } from '@/state/language';
 import { readableColumn, useSideInsets } from '@/theme/layout';
+import { useTheme } from '@/theme/useTheme';
 
 const LANGUAGE_OPTIONS: LanguagePreference[] = ['auto', 'sv', 'nb', 'en'];
 
@@ -24,6 +25,7 @@ const formatCount = (n: number) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '\
 export default function MoreScreen() {
   const { t } = useTranslation();
   const router = useRouter();
+  const theme = useTheme();
   const sideInsets = useSideInsets();
   const preference = useLanguagePreference();
   const { version, pois } = usePoiData();
@@ -47,8 +49,18 @@ export default function MoreScreen() {
   const status = resultText(lastResult);
 
   return (
-    <View style={[styles.flex, sideInsets]}>
-      <ScrollView contentContainerStyle={[styles.content, readableColumn]}>
+    <View style={styles.flex}>
+      <ScrollView
+        contentInsetAdjustmentBehavior="automatic"
+        style={{ backgroundColor: theme.background }}
+        contentContainerStyle={[
+          styles.content,
+          readableColumn,
+          {
+            paddingLeft: 16 + sideInsets.paddingLeft,
+            paddingRight: 16 + sideInsets.paddingRight,
+          },
+        ]}>
         <Section title={t('more.settings')}>
           {LANGUAGE_OPTIONS.map((option, i) => (
             <Row

@@ -1,12 +1,10 @@
-import { useRouter } from 'expo-router';
+import { Stack, useRouter } from 'expo-router';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Pressable, SectionList, StyleSheet, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 
 import { PlaceRow } from '@/components/PlaceRow';
 import { PoiRow } from '@/components/PoiRow';
-import { SearchField } from '@/components/SearchField';
 import { ThemedText } from '@/components/ThemedText';
 import { usePoiData } from '@/data/DataProvider';
 import {
@@ -26,7 +24,7 @@ import {
   selectSearchedPlace,
   useSearchedPlace,
 } from '@/state/searchedPlace';
-import { readableColumn } from '@/theme/layout';
+import { readableColumn, useSideInsets } from '@/theme/layout';
 import { useTheme } from '@/theme/useTheme';
 import { haversine } from '@/utils/geo';
 
@@ -41,12 +39,15 @@ type Section = { key: 'places' | 'pois'; title: string; data: Row[] };
  * Location search (offline): towns, districts, islands and national parks from the bundled
  * place names, plus the app's own places by name. Choosing a place moves the map there and
  * makes "Närmast" measure from it.
+ *
+ * This is the search tab: the search field is the system's, in the header (on iOS 26 and later it
+ * sits at the bottom, in place of the tab bar, as in Apple's apps).
  */
 export default function SearchScreen() {
   const { t } = useTranslation();
   const theme = useTheme();
   const router = useRouter();
-  const insets = useSafeAreaInsets();
+  const sideInsets = useSideInsets();
   const data = usePoiData();
   const reference = useReferencePoint();
   const { position } = useLocationState();
@@ -82,12 +83,11 @@ export default function SearchScreen() {
     ].filter((s) => s.data.length > 0);
   }, [query, index, data, position, reference, t]);
 
-  const close = useCallback(() => router.back(), [router]);
-
+  // Results open on the map tab: the place, or the sheet of a place in the app.
   const choosePlace = useCallback(
     (place: Place) => {
       selectSearchedPlace(place);
-      router.back();
+      router.navigate('/');
     },
     [router],
   );
@@ -95,38 +95,30 @@ export default function SearchScreen() {
   const choosePoi = useCallback(
     (poi: Poi) => {
       requestCamera(poi.lat, poi.lon, POI_ZOOM);
-      router.replace({ pathname: '/place/[key]', params: { key: poi.key } });
+      router.navigate('/');
+      router.push({ pathname: '/place/[key]', params: { key: poi.key } });
     },
     [router],
   );
 
   return (
-    <View
-      style={[
-        styles.flex,
-        {
-          backgroundColor: theme.background,
-          paddingTop: insets.top,
-          paddingLeft: insets.left,
-          paddingRight: insets.right,
-        },
-      ]}>
-      <View style={[styles.header, readableColumn]}>
-        <SearchField
-          value={query}
-          onChange={setQuery}
-          placeholder={t('search.placeholder')}
-          autoFocus
-          style={styles.field}
-        />
-        <Pressable onPress={close} accessibilityRole="button" hitSlop={8} style={styles.cancel}>
-          <ThemedText style={{ color: theme.primary }}>{t('common.cancel')}</ThemedText>
-        </Pressable>
-      </View>
-
+    <>
+      <Stack.Screen
+        options={{
+          headerSearchBarOptions: {
+            placeholder: t('search.placeholder'),
+            autoCapitalize: 'none',
+            hideWhenScrolling: false,
+            onChangeText: (event) => setQuery(event.nativeEvent.text),
+            onCancelButtonPress: () => setQuery(''),
+          },
+        }}
+      />
       <SectionList
         sections={sections}
-        contentContainerStyle={readableColumn}
+        contentInsetAdjustmentBehavior="automatic"
+        style={{ backgroundColor: theme.surface }}
+        contentContainerStyle={[readableColumn, sideInsets]}
         keyExtractor={(row) => (row.kind === 'place' ? `p${row.hit.place.id}` : row.poi.key)}
         keyboardShouldPersistTaps="handled"
         keyboardDismissMode="on-drag"
@@ -165,7 +157,7 @@ export default function SearchScreen() {
               <Pressable
                 onPress={() => {
                   clearSearchedPlace();
-                  router.back();
+                  router.navigate('/');
                 }}
                 accessibilityRole="button"
                 style={[styles.myPosition, { borderColor: theme.border }]}>
@@ -177,15 +169,11 @@ export default function SearchScreen() {
           </View>
         }
       />
-    </View>
+    </>
   );
 }
 
 const styles = StyleSheet.create({
-  flex: { flex: 1 },
-  header: { flexDirection: 'row', alignItems: 'center', paddingRight: 12, paddingBottom: 8 },
-  field: { flex: 1 },
-  cancel: { marginTop: 8, minHeight: 44, justifyContent: 'center' },
   sectionTitle: { paddingHorizontal: 16, paddingTop: 16, paddingBottom: 6 },
   empty: { padding: 16, gap: 16 },
   myPosition: {

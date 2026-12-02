@@ -14,7 +14,10 @@ import { testPoiFile } from '../../test/fixtures';
 import { TestSafeArea } from '../../test/safeArea';
 
 const mockPush = jest.fn();
-jest.mock('expo-router', () => ({ useRouter: () => ({ push: mockPush, navigate: jest.fn() }) }));
+const mockNavigate = jest.fn();
+jest.mock('expo-router', () => ({
+  useRouter: () => ({ push: mockPush, navigate: mockNavigate }),
+}));
 
 async function renderList(file: PoiFile = testPoiFile, insets?: Partial<EdgeInsets>) {
   await render(
@@ -107,7 +110,7 @@ describe('Närmast list (F5, F11)', () => {
   it('opens the location search', async () => {
     await renderList();
     await fireEvent.press(screen.getByRole('button', { name: 'Välj ort' }));
-    expect(mockPush).toHaveBeenCalledWith('/search');
+    expect(mockNavigate).toHaveBeenCalledWith('/search');
   });
 
   it('keeps clear of side insets and stays a readable column on a wide display (iPhone Duo)', async () => {

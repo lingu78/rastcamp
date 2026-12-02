@@ -151,6 +151,12 @@ Definition of done: _iOS-bygge i TestFlight._ (Android-bygge i Internal testing 
 - [ ] iPhone Duo: kontroll i iPhone Duo-simulatorn (om GitHubs macOS-maskiner har den) och på en riktig iPhone Duo
 - [x] iOS build 7 (1.0.0) uppladdad till App Store Connect 2026-12-02 med ovanstående, byggd med Xcode 27.1 (iOS 27.1 SDK) på EAS. Byggnummer 6 räknades upp av en körning som hängde mot Apples API i 90 minuter och avbröts innan något byggdes
 
+## Tillägg 2026-12-02 – Liquid Glass
+
+- [x] iOS build 8 (1.0.0) uppladdad till App Store Connect 2026-12-02 från `main` efter sammanslagningen (samma appkod som build 7)
+- [x] Systemets flikrad med Liquid Glass och SF Symbols, sök som egen knapp i flikraden, glas på kartans kontroller och platsbladet, stora rubriker, listor utan grå rand i kanten (DECISIONS §21)
+- [ ] Kontroll av Liquid Glass i iOS 26-simulatorn (skärmdumpsjobbet) och på Linus telefon, sedan ny TestFlight-build
+
 ## Kända begränsningar i utvecklingsmiljön
 
 - Molnmiljön blockerar bl.a. `download.geofabrik.de`, `openfreemap.org`, `expo.dev`/`docs.expo.dev` och tidigare `play.google.com`. Påverkar M2 (PBF-nedladdning lokalt) och M3 (kartstil). Pipelinen kan ändå köras i GitHub Actions, som har fri nätåtkomst.

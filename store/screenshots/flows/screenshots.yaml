@@ -90,25 +90,6 @@ appId: no.rastcamp.app
 - assertVisible: 'Homannsberget Camping.*'
 - takeScreenshot: 04-favorites
 
-# 6) Location search from the map (results only – no place is chosen).
-- tapOn: '${TAB_MAP}'
-- retry:
-    maxRetries: 3
-    commands:
-      - tapOn: '${SEARCH_PLACE}'
-      - extendedWaitUntil:
-          visible: '${CANCEL}'
-          timeout: 10000
-- inputText: '${SEARCH_QUERY}'
-- extendedWaitUntil:
-    visible: '${PLACES_HEADER}'
-    timeout: 30000
-- hideKeyboard
-- waitForAnimationToEnd
-- assertVisible: '${PLACES_HEADER}'
-- takeScreenshot: 06-search
-- tapOn: '${CANCEL}'
-
 # 5) Offline: the list and search work without signal (the caption carries the message;
 # the simulator cannot switch off the network).
 # Search works offline too ("Vatten" etc. may be scrolled out of view in the chip row).
@@ -121,3 +102,25 @@ appId: no.rastcamp.app
 - assertVisible: '${TAB_NEARBY}'
 - assertVisible: '${CLEAR_SEARCH}'
 - takeScreenshot: 05-offline
+
+# 6) Location search: the search button in the tab bar opens the system search field
+# (results only – no place is chosen). Last, so nothing has to close the search again.
+- retry:
+    maxRetries: 3
+    commands:
+      - tapOn: '${TAB_SEARCH}'
+      - extendedWaitUntil:
+          visible: '${SEARCH_HINT}'
+          timeout: 10000
+# The field is usually focused already (iOS activates it with the tab).
+- tapOn:
+    text: '${SEARCH_PLACE}'
+    optional: true
+- inputText: '${SEARCH_QUERY}'
+- extendedWaitUntil:
+    visible: '${PLACES_HEADER}'
+    timeout: 30000
+- hideKeyboard
+- waitForAnimationToEnd
+- assertVisible: '${PLACES_HEADER}'
+- takeScreenshot: 06-search

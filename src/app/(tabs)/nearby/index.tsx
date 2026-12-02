@@ -41,10 +41,12 @@ export default function NearbyScreen() {
   );
 
   return (
-    <View style={[styles.flex, sideInsets]}>
+    <View style={styles.flex}>
       <FlatList
         data={rows}
-        contentContainerStyle={readableColumn}
+        contentInsetAdjustmentBehavior="automatic"
+        style={{ backgroundColor: theme.surface }}
+        contentContainerStyle={[readableColumn, sideInsets]}
         keyExtractor={(poi) => poi.key}
         renderItem={({ item }) => <PoiRow poi={item} from={reference} onPress={openPoi} />}
         keyboardShouldPersistTaps="handled"
@@ -77,7 +79,7 @@ export default function NearbyScreen() {
                 </Pressable>
               ) : (
                 <Pressable
-                  onPress={() => router.push('/search')}
+                  onPress={() => router.navigate('/search')}
                   accessibilityRole="button"
                   hitSlop={8}
                   style={styles.referenceAction}>

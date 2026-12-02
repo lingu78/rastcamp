@@ -14,8 +14,9 @@ import { testPoiFile } from '../../test/fixtures';
 import { TestSafeArea } from '../../test/safeArea';
 
 const mockPush = jest.fn();
+const mockNavigate = jest.fn();
 jest.mock('expo-router', () => ({
-  useRouter: () => ({ push: mockPush, navigate: jest.fn() }),
+  useRouter: () => ({ push: mockPush, navigate: mockNavigate }),
 }));
 
 async function renderMap(insets?: Partial<EdgeInsets>) {
@@ -37,6 +38,7 @@ describe('map screen (F1–F4)', () => {
     locationStore.set({ permission: 'undetermined', position: null });
     searchedPlaceStore.set(null);
     mockPush.mockClear();
+    mockNavigate.mockClear();
     await i18n.changeLanguage('sv');
   });
 
@@ -84,10 +86,21 @@ describe('map screen (F1–F4)', () => {
     expect(screen.getByTestId('user-location-dot')).toBeOnTheScreen();
   });
 
-  it('opens the location search from the search bar', async () => {
+  it('leaves searching to the tab bar until a place is chosen, then shows it as a chip', async () => {
     await renderMap();
-    await fireEvent.press(screen.getByRole('search', { name: 'Sök ort eller plats' }));
-    expect(mockPush).toHaveBeenCalledWith('/search');
+    expect(screen.queryByRole('search')).toBeNull();
+    await act(() =>
+      searchedPlaceStore.set({
+        name: 'Åre',
+        type: 'village',
+        lat: 63.4,
+        lon: 13.08,
+        country: 'SE',
+        near: null,
+      }),
+    );
+    await fireEvent.press(screen.getByRole('search', { name: 'Sök ort eller plats: Åre' }));
+    expect(mockNavigate).toHaveBeenCalledWith('/search');
   });
 
   it('shows the chosen place with a marker and lets you clear it', async () => {
@@ -120,7 +133,7 @@ describe('map screen (F1–F4)', () => {
   it('keeps the map controls inside the side insets, as a card on a wide display', async () => {
     await renderMap({ left: 30, right: 30 });
     const styles = [];
-    for (let el = screen.getByRole('search'); el; el = el.parent!) {
+    for (let el = screen.getByLabelText('Filtrera kategorier'); el; el = el.parent!) {
       styles.push(StyleSheet.flatten(el.props.style));
       if (!el.parent) break;
     }

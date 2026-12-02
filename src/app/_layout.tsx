@@ -5,6 +5,7 @@ import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { liquidGlass } from '@/components/Glass';
 import { PoiDataProvider } from '@/data/DataProvider';
 import { restoreFavorites } from '@/state/favorites';
 import { restoreFilters } from '@/state/filters';
@@ -57,9 +58,10 @@ export default function RootLayout() {
               sheetAllowedDetents: [0.5, 1],
               sheetGrabberVisible: true,
               headerShown: false,
+              // iOS 26+: the system's Liquid Glass sheet shows through.
+              ...(liquidGlass() ? { contentStyle: { backgroundColor: 'transparent' } } : {}),
             }}
           />
-          <Stack.Screen name="search" options={{ presentation: 'modal', headerShown: false }} />
           <Stack.Screen name="licenses" options={{ title: t('licenses.title') }} />
         </Stack>
       </PoiDataProvider>
