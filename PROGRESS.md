@@ -149,7 +149,7 @@ Definition of done: _iOS-bygge i TestFlight._ (Android-bygge i Internal testing 
 - [x] Android struket helt (DECISIONS §19)
 - [x] iPhone Duo: sidomarginaler på alla skärmar, läsbar spalt (720 pt) och kartkort (560 pt) på bred skärm, EAS-bygge på senaste avbildningen (Xcode 27.1) – DECISIONS §20
 - [ ] iPhone Duo: kontroll i iPhone Duo-simulatorn (om GitHubs macOS-maskiner har den) och på en riktig iPhone Duo
-- [ ] Ny TestFlight-build (build 6) med ovanstående
+- [x] iOS build 7 (1.0.0) uppladdad till App Store Connect 2026-12-02 med ovanstående, byggd med Xcode 27.1 (iOS 27.1 SDK) på EAS. Byggnummer 6 räknades upp av en körning som hängde mot Apples API i 90 minuter och avbröts innan något byggdes
 
 ## Kända begränsningar i utvecklingsmiljön
 
