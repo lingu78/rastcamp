@@ -1,20 +1,18 @@
 #!/usr/bin/env bash
-# Takes the store screenshots on a running Android emulator or iOS simulator with Maestro,
-# for sv, nb and en. Raw screenshots → store/screenshots/raw/<platform>/<lang>/NN-name.png.
-# Then run: node scripts/frame-screenshots.ts  (adds captions, store sizes)
+# Takes the App Store screenshots on a running iOS simulator with Maestro, for sv, nb and en.
+# Raw screenshots → store/screenshots/raw/ios/<lang>/NN-name.png.
+# Then run: node scripts/frame-screenshots.ts  (adds captions, store size)
 #
-#   scripts/screenshots.sh android|ios
+#   scripts/screenshots.sh
 set -euo pipefail
-PLATFORM="${1:?android|ios}"
+PLATFORM=ios
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 FLOW="$ROOT/store/screenshots/flows/screenshots.yaml"
 
 run() { # $1 = lang code, rest = KEY=VALUE labels
   local lang="$1"; shift
   local out="$ROOT/store/screenshots/raw/$PLATFORM/$lang"
-  local permission=allow
-  [ "$PLATFORM" = ios ] && permission=inuse
-  local args=(-e "TAB_MORE_DEVICE=More" -e "LOCATION_PERMISSION=$permission")
+  local args=(-e "TAB_MORE_DEVICE=More" -e "LOCATION_PERMISSION=inuse")
   for kv in "$@"; do args+=(-e "$kv"); done
   # Up to three attempts: on the iOS simulator the app sometimes dies (SIGBUS/SIGSEGV)
   # after Maestro's clearState reinstall – never seen on a phone (PROGRESS, DECISIONS §17).

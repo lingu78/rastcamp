@@ -1,6 +1,6 @@
 # Rastcamp
 
-Mobilapp (iOS + Android) som hjälper husbils- och husvagnsfolk i Norden att snabbt hitta närmaste
+iPhone-app som hjälper husbils- och husvagnsfolk i Norden att snabbt hitta närmaste
 ställplats, camping, tömningsstation, vattenpåfyllning, rastplats och gasol – gratis, utan konto,
 utan reklam och offline.
 
@@ -29,10 +29,8 @@ npm run web        # snabb förhandsvisning i webbläsaren (endast för utveckli
 Appen använder MapLibre (native-modul) och kräver ett eget bygge – Expo Go räcker inte:
 
 ```bash
-npm run android    # = expo run:android, kräver Android SDK + emulator/telefon lokalt
-npm run ios        # = expo run:ios, kräver macOS + Xcode ≥ 26.4
-# eller i molnet (ingen Mac/Android Studio krävs) – installerbar APK:
-npx eas-cli@latest build --profile preview --platform android
+npm run ios        # = expo run:ios, kräver macOS + Xcode (SDK 58: Xcode 27; iPhone Duo-simulatorn: 27.1)
+# eller i molnet via GitHub Actions: eas.yml (build / build-and-submit → TestFlight)
 ```
 
 Webbförhandsvisningen (`npm run web`) visar allt utom kartan (platshållare) och används bara för
@@ -50,13 +48,12 @@ npm run check         # allt ovan i följd – samma som CI
 
 GitHub Actions:
 
-| Workflow          | Vad                                                                                                                                        |
-| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
-| `ci.yml`          | lint, Prettier, typecheck, Jest (app + pipeline, inkl. osmium end-to-end), `expo-doctor`, bundle-röktest                                   |
-| `android.yml`     | release-APK → Android-emulator (API 35): start med/utan platsbehörighet, mörkt läge, lista/detalj, flygplansläge; skärmdumpar + starttider |
-| `data.yml`        | datapipeline månadsvis → GitHub Pages (`gh-pages`)                                                                                         |
-| `screenshots.yml` | butiksskärmdumpar med Maestro (Android-emulator + iOS-simulator), sv/nb/en                                                                 |
-| `eas.yml`         | `eas init` / `eas build` / `eas submit` (kräver secret `EXPO_TOKEN`)                                                                       |
+| Workflow          | Vad                                                                                                      |
+| ----------------- | -------------------------------------------------------------------------------------------------------- |
+| `ci.yml`          | lint, Prettier, typecheck, Jest (app + pipeline, inkl. osmium end-to-end), `expo-doctor`, bundle-röktest |
+| `data.yml`        | datapipeline månadsvis → GitHub Pages (`gh-pages`)                                                       |
+| `screenshots.yml` | App Store-skärmdumpar med Maestro i iOS-simulatorn, sv/nb/en                                             |
+| `eas.yml`         | `eas init` / `eas build` / `eas submit` (kräver secret `EXPO_TOKEN`)                                     |
 
 ## Platsdata
 
@@ -79,10 +76,9 @@ npm run data:update -- --dir data-pipeline/out   # från ett lokalt pipelinebygg
 ## Övriga skript
 
 ```bash
-npm run icons:app        # appikon/splash/Play-ikon från assets/brand/icon-artwork.svg
+npm run icons:app        # appikon/splash från assets/brand/icon-artwork.svg
 npm run icons:map        # kartmarkörer från kategoriglyferna
 npm run licenses         # licenstexter i appen (från bundlens source maps)
-npm run store:graphics   # Play feature graphic (sv/nb/en)
 npm run screenshots:frame  # bildtext + butiksstorlek på råa skärmdumpar
 ```
 
@@ -104,17 +100,17 @@ src/
 assets/           ikoner, kartmarkörer, inbyggd platsdata
 data-pipeline/    OSM → pois.json.gz (Node + osmium), egna tester
 site/             GitHub Pages (startsida, integritetspolicy, öppen data)
-store/            butikstexter, integritet, åldersgräns, grafik, skärmdumpar, testmaterial
-scripts/          generatorer (ikoner, licenser, grafik, skärmdumpar) och CI-hjälpskript
+store/            butikstexter, integritet, åldersgräns, skärmdumpar, TestFlight-texter
+scripts/          generatorer (ikoner, licenser, skärmdumpar) och CI-hjälpskript
 ```
 
-Native-mapparna `ios/` och `android/` genereras (Continuous Native Generation) och checkas inte in.
+Native-mappen `ios/` genereras (Continuous Native Generation) och checkas inte in.
 All native-konfiguration görs i `app.json` och config plugins.
 
 ## Hemligheter
 
-Inga tokens eller nycklar i repot. `EXPO_TOKEN`, App Store Connect API-nyckel och Google Play
-service account läses från miljövariabler, GitHub Secrets eller EAS. `.env*` och nyckelfiler är
+Inga tokens eller nycklar i repot. `EXPO_TOKEN` och App Store Connect API-nyckeln läses från
+GitHub Secrets respektive EAS. `.env*` och nyckelfiler är
 gitignorerade.
 
 ## Licens

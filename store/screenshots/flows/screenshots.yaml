@@ -9,7 +9,7 @@ appId: no.rastcamp.app
 - launchApp:
     clearState: true
     permissions:
-      location: ${LOCATION_PERMISSION} # 'allow' on Android, 'inuse' on iOS
+      location: ${LOCATION_PERMISSION} # 'inuse'
 - extendedWaitUntil:
     visible: '${TAB_MORE_DEVICE}'
     timeout: 20000
@@ -109,14 +109,8 @@ appId: no.rastcamp.app
 - takeScreenshot: 06-search
 - tapOn: '${CANCEL}'
 
-# 5) Offline: everything but the background map keeps working (Android only can toggle
-# airplane mode; on iOS the caption carries the message).
-- runFlow:
-    when:
-      platform: Android
-    commands:
-      - setAirplaneMode: enabled
-      - waitForAnimationToEnd
+# 5) Offline: the list and search work without signal (the caption carries the message;
+# the simulator cannot switch off the network).
 # Search works offline too ("Vatten" etc. may be scrolled out of view in the chip row).
 - tapOn: '${TAB_NEARBY}'
 - tapOn: '${CHIP_ALL}'
@@ -127,8 +121,3 @@ appId: no.rastcamp.app
 - assertVisible: '${TAB_NEARBY}'
 - assertVisible: '${CLEAR_SEARCH}'
 - takeScreenshot: 05-offline
-- runFlow:
-    when:
-      platform: Android
-    commands:
-      - setAirplaneMode: disabled

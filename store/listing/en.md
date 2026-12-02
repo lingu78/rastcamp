@@ -1,14 +1,13 @@
 # Store listing – English (en-GB / en-US)
 
-| Field                    | Limit | Text                                                                                                                                                   |
-| ------------------------ | ----- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| App name                 | 30    | Rastcamp                                                                                                                                               |
-| Subtitle (iOS)           | 30    | Motorhome stops & dump points                                                                                                                          |
-| Short description (Play) | 80    | Nearest motorhome stop, campsite, dump station, water & LPG – free and offline.                                                                        |
-| Keywords (iOS)           | 100   | campervan,rv,caravan,aire,stellplatz,campsite,lpg,water,rest area,offline,norway,sweden,finland                                                        |
-| Promotional text (iOS)   | 170   | Where can we empty the tanks? Where do we sleep tonight? Rastcamp answers in seconds – even with no signal in the mountains. Free, no account, no ads. |
+| Field                  | Limit | Text                                                                                                                                                   |
+| ---------------------- | ----- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| App name               | 30    | Rastcamp                                                                                                                                               |
+| Subtitle (iOS)         | 30    | Motorhome stops & dump points                                                                                                                          |
+| Keywords (iOS)         | 100   | campervan,rv,caravan,aire,stellplatz,campsite,lpg,water,rest area,offline,norway,sweden,finland                                                        |
+| Promotional text (iOS) | 170   | Where can we empty the tanks? Where do we sleep tonight? Rastcamp answers in seconds – even with no signal in the mountains. Free, no account, no ads. |
 
-## Full description (Play + App Store, max 4000)
+## Full description (App Store, max 4000)
 
 Where can we empty the tanks? Where can we fill up with water? Where do we sleep tonight?
 
@@ -27,7 +26,7 @@ All places – more than 13,000 across the Nordics – are built into the app. T
 STRAIGHT TO THE ANSWER
 • Tap "Dump station" and instantly see the nearest ones – sorted by distance, with compass direction.
 • Tap a place for fee, opening hours, electricity, shower, toilets, water, waste disposal, dogs and contact details – when the information exists.
-• "Navigate" opens Apple Maps or Google Maps with directions.
+• "Navigate" opens Apple Maps, Google Maps or Waze with the route ready – just tap Go.
 • Save favourites for the trip.
 • Search for a town, island or national park and see what is nearby – or search by the name of a place.
 

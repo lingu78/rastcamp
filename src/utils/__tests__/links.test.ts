@@ -23,37 +23,27 @@ const poi: Poi = {
 
 describe('links (F6)', () => {
   it('opens Apple Maps with a driving route to the place', () => {
-    expect(navigationUrl(poi, 'Bobil & Co', 'apple', 'ios')).toBe(
+    expect(navigationUrl(poi, 'Bobil & Co', 'apple')).toBe(
       'https://maps.apple.com/?daddr=59.910000,10.750000&q=Bobil%20%26%20Co&dirflg=d',
     );
   });
 
   it('opens Google Maps and Waze with the place as destination', () => {
-    expect(navigationUrl(poi, 'Bobil & Co', 'google', 'ios')).toBe(
+    expect(navigationUrl(poi, 'Bobil & Co', 'google')).toBe(
       'comgooglemaps://?daddr=59.910000,10.750000&directionsmode=driving',
     );
-    expect(navigationUrl(poi, 'Bobil & Co', 'google', 'android')).toBe(
-      'https://www.google.com/maps/dir/?api=1&destination=59.910000,10.750000&travelmode=driving',
-    );
-    expect(navigationUrl(poi, 'Bobil & Co', 'waze', 'ios')).toBe(
+    expect(navigationUrl(poi, 'Bobil & Co', 'waze')).toBe(
       'waze://?ll=59.910000,10.750000&navigate=yes',
     );
   });
 
-  it('uses a geo: intent for any other app on Android', () => {
-    expect(navigationUrl(poi, 'Bobil & Co', 'geo', 'android')).toBe(
-      'geo:59.910000,10.750000?q=59.910000,10.750000(Bobil%20%26%20Co)',
-    );
-  });
-
-  it('offers Google Maps and Waze on iOS only when installed', async () => {
+  it('offers Google Maps and Waze only when installed', async () => {
     const canOpen = jest
       .spyOn(Linking, 'canOpenURL')
       .mockImplementation(async (url) => url === 'waze://');
-    expect(await availableNavigationApps('ios')).toEqual(['apple', 'waze']);
+    expect(await availableNavigationApps()).toEqual(['apple', 'waze']);
     canOpen.mockRejectedValue(new Error('not allowed'));
-    expect(await availableNavigationApps('ios')).toEqual(['apple']);
-    expect(await availableNavigationApps('android')).toEqual(['google', 'geo']);
+    expect(await availableNavigationApps()).toEqual(['apple']);
     canOpen.mockRestore();
   });
 

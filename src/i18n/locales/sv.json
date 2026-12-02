@@ -104,8 +104,7 @@
   "navigationApps": {
     "apple": "Apple Kartor",
     "google": "Google Maps",
-    "waze": "Waze",
-    "geo": "Annan kartapp"
+    "waze": "Waze"
   },
   "fields": {
     "fee": "Avgift",

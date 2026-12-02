@@ -23,17 +23,7 @@ function bundledPackages(): Set<string> {
   try {
     execFileSync(
       'npx',
-      [
-        'expo',
-        'export',
-        '--platform',
-        'android',
-        '--platform',
-        'ios',
-        '--source-maps',
-        '--output-dir',
-        out,
-      ],
+      ['expo', 'export', '--platform', 'ios', '--source-maps', '--output-dir', out],
       {
         cwd: ROOT,
         stdio: ['ignore', 'ignore', 'inherit'],
@@ -84,16 +74,10 @@ function packageEntry(name: string): Entry | null {
 
 const NATIVE: Entry[] = [
   {
-    name: 'MapLibre Native (Android & iOS)',
+    name: 'MapLibre Native (iOS)',
     license: 'BSD-2-Clause',
     url: 'https://github.com/maplibre/maplibre-native',
     text: read('maplibre-native.txt'),
-  },
-  {
-    name: 'OkHttp (Android networking, used by React Native and MapLibre)',
-    license: 'Apache-2.0',
-    url: 'https://square.github.io/okhttp/',
-    text: `Copyright Square, Inc.\n\n${read('Apache-2.0.txt')}`,
   },
 ];
 

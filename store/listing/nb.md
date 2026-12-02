@@ -1,14 +1,13 @@
 # Butikktekst – norsk bokmål (nb-NO / no)
 
-| Felt                    | Grense | Tekst                                                                                                                                    |
-| ----------------------- | ------ | ---------------------------------------------------------------------------------------------------------------------------------------- |
-| Appnavn                 | 30     | Rastcamp                                                                                                                                 |
-| Undertittel (iOS)       | 30     | Bobilplass, tømming & camping                                                                                                            |
-| Kort beskrivelse (Play) | 80     | Nærmeste bobilplass, camping, tømming, vann og gass – gratis og offline.                                                                 |
-| Søkeord (iOS)           | 100    | bobil,campingvogn,latrine,gråvann,kassett,septik,vann,gass,rasteplass,offline,kart,sverige,fjell                                         |
-| Reklametekst (iOS)      | 170    | Hvor kan vi tømme? Hvor sover vi i natt? Rastcamp svarer på sekunder – også uten dekning på fjellet. Gratis, uten konto og uten reklame. |
+| Felt               | Grense | Tekst                                                                                                                                    |
+| ------------------ | ------ | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| Appnavn            | 30     | Rastcamp                                                                                                                                 |
+| Undertittel (iOS)  | 30     | Bobilplass, tømming & camping                                                                                                            |
+| Søkeord (iOS)      | 100    | bobil,campingvogn,latrine,gråvann,kassett,septik,vann,gass,rasteplass,offline,kart,sverige,fjell                                         |
+| Reklametekst (iOS) | 170    | Hvor kan vi tømme? Hvor sover vi i natt? Rastcamp svarer på sekunder – også uten dekning på fjellet. Gratis, uten konto og uten reklame. |
 
-## Lang beskrivelse (Play + App Store, maks 4000)
+## Lang beskrivelse (App Store, maks 4000)
 
 Hvor kan vi tømme? Hvor fyller vi vann? Hvor sover vi i natt?
 
@@ -27,7 +26,7 @@ Alle stedene – over 13 000 i hele Norden – er innebygd i appen. Listen «Næ
 RASKT TIL SVARET
 • Trykk «Tømming» og se nærmeste tømmestasjoner med en gang – sortert etter avstand og med himmelretning.
 • Trykk på et sted for avgift, åpningstider, strøm, dusj, toalett, vann, tømming, hunder og kontaktinformasjon – når informasjonen finnes.
-• «Naviger dit» åpner Apple Kart eller Google Maps med veibeskrivelse.
+• «Naviger dit» åpner Apple Kart, Google Maps eller Waze med veibeskrivelsen klar – bare å trykke Kjør.
 • Lagre favoritter for turen.
 • Søk etter et sted, en øy eller en nasjonalpark og se hva som finnes i nærheten – eller søk på navnet på en plass.
 

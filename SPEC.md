@@ -1,5 +1,9 @@
 # Rastcamp – kravspecifikation för mobilapp (iOS + Android)
 
+> **Ändring 2026-12-02 (Linus):** Android är struket – appen görs bara för iPhone (App Store),
+> anpassad även för iPhone Duo. Krav som gäller Android, Google Play, Play Console, slutet test med
+> 12 testare och Play-material gäller inte längre. Se DECISIONS.md §19.
+
 > **Till Claude Code:** Det här dokumentet är din uppdragsbeskrivning. Läs det i sin helhet innan du börjar. Arbeta så självständigt som möjligt genom milstolparna i avsnitt 13. Stanna och fråga Linus **endast** vid de checkpoints som är markerade med 🔑 (konton, inloggning, betalning, identitet) eller om ett krav i detta dokument visar sig vara omöjligt/felaktigt. Allt annat – tekniska val inom ramarna, kod, tester, ikon, texter, skärmdumpar, integritetspolicy – avgör du själv och dokumenterar i `DECISIONS.md`.
 
 ---

@@ -1,12 +1,10 @@
 /**
  * Start-up timing markers (spec §7: cold start to interactive map < 3 s). Written to the
- * device log only (logcat / Xcode console) – nothing leaves the phone. The Android
- * emulator smoke test collects them and measures from the activity start in logcat.
+ * device log only (Xcode console) – nothing leaves the phone.
  */
 const marked = new Set<string>();
 
-// performance.now() counts from device boot on Android, so log time since this module
-// was first evaluated (≈ JS bundle start) instead.
+// Time since this module was first evaluated (≈ JS bundle start).
 const jsStart = globalThis.performance?.now?.();
 
 export function markPerf(label: string): void {

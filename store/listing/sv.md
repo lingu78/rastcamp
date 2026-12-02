@@ -1,14 +1,13 @@
 # Butikstext – svenska (sv-SE)
 
-| Fält                    | Gräns | Text                                                                                                                                   |
-| ----------------------- | ----- | -------------------------------------------------------------------------------------------------------------------------------------- |
-| Appnamn                 | 30    | Rastcamp                                                                                                                               |
-| Undertitel (iOS)        | 30    | Ställplats, tömning & camping                                                                                                          |
-| Kort beskrivning (Play) | 80    | Närmaste ställplats, camping, tömning, vatten och gasol – gratis och offline.                                                          |
-| Nyckelord (iOS)         | 100   | husbil,husvagn,latrin,gråvatten,kassett,septik,vatten,gasol,rastplats,offline,karta,norge,finland                                      |
-| Reklamtext (iOS)        | 170   | Var kan vi tömma? Var sover vi i natt? Rastcamp svarar på sekunder – även utan täckning i fjällen. Gratis, utan konto och utan reklam. |
+| Fält             | Gräns | Text                                                                                                                                   |
+| ---------------- | ----- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| Appnamn          | 30    | Rastcamp                                                                                                                               |
+| Undertitel (iOS) | 30    | Ställplats, tömning & camping                                                                                                          |
+| Nyckelord (iOS)  | 100   | husbil,husvagn,latrin,gråvatten,kassett,septik,vatten,gasol,rastplats,offline,karta,norge,finland                                      |
+| Reklamtext (iOS) | 170   | Var kan vi tömma? Var sover vi i natt? Rastcamp svarar på sekunder – även utan täckning i fjällen. Gratis, utan konto och utan reklam. |
 
-## Lång beskrivning (Play + App Store, max 4000)
+## Lång beskrivning (App Store, max 4000)
 
 Var kan vi tömma? Var fyller vi vatten? Var sover vi i natt?
 
@@ -27,7 +26,7 @@ Alla platser – drygt 13 000 i hela Norden – finns inbyggda i appen. Listan "
 SNABBT TILL SVARET
 • Tryck på "Tömning" och se närmaste tömningsstationer direkt – sorterade efter avstånd och med väderstreck.
 • Tryck på en plats för avgift, öppettider, el, dusch, toalett, vatten, tömning, hundar och kontaktuppgifter – när informationen finns.
-• "Navigera dit" öppnar Apple Kartor eller Google Maps med vägbeskrivning.
+• "Navigera dit" öppnar Apple Kartor, Google Maps eller Waze med vägbeskrivningen klar – bara att trycka Kör.
 • Spara favoriter för resan.
 • Sök på en ort, ö eller nationalpark och se vad som finns i närheten – eller sök på namnet på en plats.
 

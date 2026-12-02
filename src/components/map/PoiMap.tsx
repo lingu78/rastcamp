@@ -220,7 +220,7 @@ export function PoiMap({ visible, onSelectPoi, onBaseMapStatus, ref }: Props) {
               />
             )}
             {/* Same disc as the icon, underneath it: if a GPU/driver fails to draw symbol
-                layers (seen on Android emulators), the places are still visible. */}
+                layers (seen on software-rendered emulators), the places are still visible. */}
             <Layer
               id={`poi-dot-${category}`}
               type="circle"

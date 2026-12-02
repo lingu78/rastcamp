@@ -1,10 +1,9 @@
 /**
  * Turns raw device screenshots (store/screenshots/raw/<platform>/<lang>/NN-name.png) into
  * store-ready images with a caption band (store/screenshots/final/<platform>/<lang>/…):
- *   android → 1080×1920 (9:16, Play requires ≤ 2:1)
- *   ios     → 1320×2868 (6.9" iPhone, required size)
+ *   ios → 1320×2868 (6.9" iPhone, required size)
  *
- *   node scripts/frame-screenshots.ts [android|ios ...]
+ *   node scripts/frame-screenshots.ts [ios]
  */
 import { existsSync, readdirSync } from 'node:fs';
 import { mkdir } from 'node:fs/promises';
@@ -14,7 +13,7 @@ import { fileURLToPath } from 'node:url';
 import sharp from 'sharp';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
-const SIZES = { android: [1080, 1920], ios: [1320, 2868] } as const;
+const SIZES = { ios: [1320, 2868] } as const;
 type Platform = keyof typeof SIZES;
 
 export const CAPTIONS: Record<string, Record<'sv' | 'nb' | 'en', string>> = {
@@ -132,9 +131,7 @@ async function frame(platform: Platform, lang: 'sv' | 'nb' | 'en', file: string)
     .toFile(out);
 }
 
-const platforms = (
-  process.argv.slice(2).length ? process.argv.slice(2) : ['android', 'ios']
-) as Platform[];
+const platforms = (process.argv.slice(2).length ? process.argv.slice(2) : ['ios']) as Platform[];
 for (const platform of platforms) {
   for (const lang of ['sv', 'nb', 'en'] as const) {
     const dir = join(ROOT, 'store/screenshots/raw', platform, lang);

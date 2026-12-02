@@ -192,6 +192,8 @@ en ruttjänst på nätet – därefter **lagt på is** ("vi droppar det för nu"
 
 ## 16. Android pausad (2026-10-12)
 
+_Ersatt 2026-12-02 av §19: Android är struket helt._
+
 Linus beslut: bara iOS tills vidare. Android-röktestet körs inte längre automatiskt
 (`android.yml` startas bara för hand), skärmdumpsflödet tar bara iOS-bilder om man inte väljer
 Android, och EAS-arbetsflödet har iOS som standard. Ingen kod tas bort: appen är Expo och
@@ -246,3 +248,16 @@ användarens position skickas till en tjänst, och kartapparna gör det bättre 
   utan förankring.
 - Inget val sparas och ingen data lämnar appen förrän användaren själv valt en kartapp; integritets-
   uppgifterna är oförändrade.
+
+## 19. Android struket (2026-12-02)
+
+Linus beslut: "droppa allt med Android". Appen görs bara för iPhone (inklusive iPhone Duo) och
+ges ut i App Store. Borttaget: Android-delen av `app.json` (paket, behörigheter, adaptiv ikon),
+Android i `eas.json`, Android-röktestet (`android.yml`, `scripts/android-smoke.sh`,
+`scripts/apk-size.sh`, `scripts/ci-free-disk.sh`), Android-jobbet i skärmdumpsflödet, Android-
+skärmdumparna, Play-grafiken (feature graphic, Play-ikon, `scripts/generate-feature-graphic.ts`),
+adaptiva ikoner, `store/google-data-safety.md`, materialet för Googles slutna test och
+produktionsansökan, Android-grenarna i "Navigera dit" och OkHttp i licenslistan. CI exporterar
+bara iOS-bundlen och EAS-arbetsflödet bygger bara iOS. Kvar som skydd: `android/` i
+`.gitignore`, `.prettierignore` och ESLints ignore-lista (om någon kör `expo prebuild` utan
+plattform). `KICKOFF_PROMPT.md` och historiken i PROGRESS/DECISIONS lämnas orörda.

@@ -15,18 +15,13 @@ on:
           - submit-latest
           - logs
         default: build
-      platform:
-        description: Platform
-        type: choice
-        options: [ios, android, all]
-        default: ios # Android is paused
       profile:
         description: Build profile
         type: choice
         options: [production, preview]
         default: production
       build_id:
-        description: 'logs: EAS build ID (empty = latest build for the platform)'
+        description: 'logs: EAS build ID (empty = latest iOS build)'
         type: string
         default: ''
 
@@ -73,17 +68,16 @@ jobs:
       - name: eas build
         if: inputs.action == 'build' || inputs.action == 'build-and-submit'
         run: >
-          npx eas-cli@latest build --platform ${{ inputs.platform }} --profile ${{ inputs.profile }}
+          npx eas-cli@latest build --platform ios --profile ${{ inputs.profile }}
           --non-interactive --wait ${{ inputs.action == 'build-and-submit' && '--auto-submit' || '' }}
 
       - name: Print EAS build logs
         if: inputs.action == 'logs'
         env:
           BUILD_ID: ${{ inputs.build_id }}
-          PLATFORM: ${{ inputs.platform }}
         run: |
           if [ -z "$BUILD_ID" ]; then
-            BUILD_ID=$(npx eas-cli@latest build:list --platform "$PLATFORM" --limit 1 --json --non-interactive | node -e "console.log(JSON.parse(require('fs').readFileSync(0,'utf8'))[0].id)")
+            BUILD_ID=$(npx eas-cli@latest build:list --platform ios --limit 1 --json --non-interactive | node -e "console.log(JSON.parse(require('fs').readFileSync(0,'utf8'))[0].id)")
           fi
           npx eas-cli@latest build:view "$BUILD_ID" --json > build.json
           node -e "const b=require('./build.json'); console.log(b.platform, b.status, b.error ? JSON.stringify(b.error) : '')"
@@ -106,4 +100,4 @@ jobs:
 
       - name: eas submit (latest build)
         if: inputs.action == 'submit-latest'
-        run: npx eas-cli@latest submit --platform ${{ inputs.platform }} --latest --non-interactive
+        run: npx eas-cli@latest submit --platform ios --latest --non-interactive

@@ -1,13 +1,12 @@
 # Release-guide – Rastcamp
 
-> **Android är pausad** (Linus 2026-10-12): steg 3 (Google Play Console) och steg 5 (Android-testare)
-> görs inte nu. iOS (steg 1, 2, 4, 6) gäller.
+> Bara iOS (App Store). Android är struket (Linus 2026-12-02, DECISIONS §19).
 
 Allt som kräver **konton, inloggning, betalning eller identitet (🔑)** görs av Linus. Allt annat
 (byggen, uppladdning, texter, svar på avslag) sköts av Claude Code via GitHub Actions.
 Uppskattad tid för Linus totalt: 2–4 timmar, utspritt.
 
-> Molnmiljön där appen byggs når inte expo.dev/play.google.com/appstoreconnect, därför körs
+> Molnmiljön där appen byggs når inte expo.dev/appstoreconnect, därför körs
 > EAS-kommandon i GitHub Actions (`.github/workflows/eas.yml`) med `EXPO_TOKEN` som secret.
 
 ---
@@ -32,25 +31,9 @@ privata repon med GitHubs gratisplan.**
 1. Skapa konto: <https://expo.dev/signup>.
 2. Skapa token: <https://expo.dev/settings/access-tokens> → **Create token** (namn `github-actions`).
 3. Lägg in den som GitHub-secret: <https://github.com/lingu78/rastcamp/settings/secrets/actions> → **New repository secret** → `EXPO_TOKEN`.
-4. Säg till Claude Code → kör `eas init` i Actions (skapar projektet, lägger `projectId` i app.json) och första Android-bygget.
+4. Säg till Claude Code → kör `eas init` i Actions (skapar projektet, lägger `projectId` i app.json).
 
-## Steg 3 – Google Play Console (🔑, 25 USD engångsavgift, 1–3 dagar för verifiering)
-
-1. Registrera: <https://play.google.com/console/signup>. Välj **Personal** (enskild person) –
-   då gäller kravet på 12 testare i 14 dagar. (_Organization_ kräver D-U-N-S-nummer och företag
-   men slipper testkravet.)
-2. Betala 25 USD och genomför **identitetsverifieringen** (legitimation, ibland telefonnummer/adress).
-3. EU-krav (DSA): ange **trader-status** i kontoinställningarna. En privatperson som ger ut en
-   gratisapp utan kommersiellt syfte anger normalt _non-trader_ – det avgör du.
-4. **Create app**: namn `Rastcamp`, standardspråk **Svenska (sv-SE)**, typ _App_, _Free_, godkänn deklarationerna.
-5. Service account för automatisk uppladdning (EAS Submit):
-   1. Play Console → **Settings → Developer account → API access** (eller följ <https://expo.fyi/creating-google-service-account>).
-   2. Länka/skapa ett Google Cloud-projekt → **Create new service account** → i Google Cloud: _IAM → Service accounts → Create_ (namn `eas-submit`), ingen roll behövs där → **Keys → Add key → JSON** → spara filen.
-   3. Tillbaka i Play Console → _Users and permissions_ → **Invite new users** → service-kontots e-post → behörighet **Admin (all permissions)** för appen Rastcamp (minst: _Release to testing tracks_, _Manage testing tracks_) → **Invite**.
-   4. Ladda upp JSON-filen till EAS: <https://expo.dev> → projektet _rastcamp_ → **Credentials → Android → no.rastcamp.app → Service credentials → Add a Google service account key**. Lägg **inte** filen i repot.
-6. Säg till Claude Code → bygger `.aab` och laddar upp till **Internal testing**.
-
-## Steg 4 – Apple Developer Program (🔑, 99 USD/år)
+## Steg 3 – Apple Developer Program (🔑, 99 USD/år)
 
 Kontrollerat mot Apples och Expos dokumentation och eas-cli 24.12 (2026-10-10). Bakgrund: den
 _första_ iOS-signeringen (certifikat + provisioning-profil) kan inte skapas i GitHub Actions –
@@ -99,37 +82,33 @@ eas-cli kräver en interaktiv körning en gång. Därefter sköts byggen och upp
 Underhåll: certifikatet gäller ett år – när det går ut körs steg 3 igen. Medlemskap och nya
 avtal måste förnyas/godkännas i tid, annars stoppas uppladdningar.
 
-## Steg 5 – Testare (🔑 rekrytering)
+## Steg 4 – Testare (TestFlight)
 
-Se `store/testing/README.md`. Minst 12 (helst 15–20) Android-testare som är anmälda i 14 dagar i
-följd. Claude Code förbereder inbjudan, Google-grupp-/opt-in-länkar och påminnelser.
+Interna testare (upp till 100 personer i teamet) kräver ingen granskning. Externa testare (upp
+till 10 000, via e-post eller en offentlig länk) kräver att Apple granskar det första bygget
+(Beta App Review). Texter för TestFlight: `store/testing/testflight.md`.
 
-## Steg 6 – Inskick (🔑 knapptryck)
+## Steg 5 – Inskick (🔑 knapptryck)
 
-- **Google Play** (efter 14 dagar): Dashboard → **Apply for production** (svar i
-  `store/testing/production-access-answers.md`) → när det godkänts: _Production → Create release_ → **Send for review**.
 - **App Store**: App Store Connect → appen → version 1.0 → välj bygget → **Add for Review → Submit**.
 
 ---
 
 ## Referens: vad Claude Code fyller i i butikerna
 
-| Var                     | Underlag                                                |
-| ----------------------- | ------------------------------------------------------- |
-| Butikstexter            | `store/listing/{sv,nb,en}.md`                           |
-| Skärmdumpar             | `store/screenshots/final/{android,ios}/{sv,nb,en}/`     |
-| Ikon / feature graphic  | `store/assets/`                                         |
-| Integritet              | `store/apple-privacy.md`, `store/google-data-safety.md` |
-| Åldersgräns, kategorier | `store/age-rating.md`                                   |
-| App Review              | `store/apple-review-notes.md`                           |
-| Test                    | `store/testing/`                                        |
+| Var                     | Underlag                                  |
+| ----------------------- | ----------------------------------------- |
+| Butikstexter            | `store/listing/{sv,nb,en}.md`             |
+| Skärmdumpar             | `store/screenshots/final/ios/{sv,nb,en}/` |
+| Integritet              | `store/apple-privacy.md`                  |
+| Åldersgräns, kategorier | `store/age-rating.md`                     |
+| App Review              | `store/apple-review-notes.md`             |
+| TestFlight              | `store/testing/testflight.md`             |
 
 ## Byggkommandon (för referens)
 
 ```bash
-npx eas-cli@latest build --platform android --profile production   # .aab
-npx eas-cli@latest build --platform ios --profile production       # .ipa
-npx eas-cli@latest submit --platform android --latest              # → Internal testing
-npx eas-cli@latest submit --platform ios --latest                  # → TestFlight
-npm run data:update                                                 # före varje release
+npx eas-cli@latest build --platform ios --profile production   # .ipa
+npx eas-cli@latest submit --platform ios --latest              # → TestFlight
+npm run data:update                                             # före varje release
 ```

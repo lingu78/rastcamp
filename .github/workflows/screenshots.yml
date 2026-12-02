@@ -1,16 +1,11 @@
 name: Store screenshots
 
-# Takes the store screenshots (spec §10) with Maestro on a real Android emulator and an iOS
-# simulator, for sv/nb/en, then adds captions in store sizes. Results are pushed to the
-# store-screenshots-android / store-screenshots-ios branches (copied into store/screenshots/).
+# Takes the App Store screenshots (spec §10) with Maestro on an iOS simulator, for sv/nb/en,
+# then adds captions in the store size. Results are pushed to the store-screenshots-ios branch
+# (copied into store/screenshots/).
 # Runs on demand or when the flows change (the repository is public, so runner minutes are free).
 on:
   workflow_dispatch:
-    inputs:
-      android:
-        description: Also take Android screenshots (Android is paused)
-        type: boolean
-        default: false
   push:
     paths:
       - 'store/screenshots/flows/**'
@@ -26,76 +21,8 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  android:
-    name: Android (1080×1920)
-    # Android is paused (DECISIONS §16): only when chosen in a manual run.
-    if: github.event_name == 'workflow_dispatch' && inputs.android
-    runs-on: ubuntu-latest
-    timeout-minutes: 75
-    steps:
-      - uses: actions/checkout@v7
-      - name: Free disk space
-        run: scripts/ci-free-disk.sh
-      - uses: actions/setup-node@v7
-        with:
-          node-version-file: .nvmrc
-          cache: npm
-      - uses: actions/setup-java@v6
-        with:
-          distribution: temurin
-          java-version: '17'
-      - uses: gradle/actions/setup-gradle@v6
-      - run: npm ci
-      - run: npx expo prebuild --platform android --no-install
-        env:
-          EXPO_NO_TELEMETRY: 1
-      - name: Assemble release APK (x86_64)
-        working-directory: android
-        run: ./gradlew :app:assembleRelease -PreactNativeArchitectures=x86_64
-      - name: Keep the APK, free the build directory
-        run: |
-          cp android/app/build/outputs/apk/release/app-release.apk "$RUNNER_TEMP/app.apk"
-          rm -rf android/app/build android/build node_modules/.cache
-      - name: Install Maestro
-        run: |
-          curl -fsSL "https://get.maestro.mobile.dev" | bash
-          echo "$HOME/.maestro/bin" >> "$GITHUB_PATH"
-      - name: Enable KVM
-        run: |
-          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
-          sudo udevadm control --reload-rules
-          sudo udevadm trigger --name-match=kvm
-      - name: Screenshots on emulator
-        uses: reactivecircus/android-emulator-runner@v2
-        with:
-          api-level: 35
-          target: google_apis
-          arch: x86_64
-          profile: pixel_2
-          # Animations on, like a real phone (the Android form sheet needs them).
-          disable-animations: false
-          # SwiftShader (swiftshader_indirect / software) draws no map text or icons; try Mesa.
-          emulator-options: -no-window -gpu lavapipe -noaudio -no-boot-anim -camera-back none
-          script: |
-            adb install -r $RUNNER_TEMP/app.apk
-            adb shell settings put global hide_error_dialogs 1
-            adb shell settings put global sysui_demo_allowed 1
-            adb shell am broadcast -a com.android.systemui.demo -e command enter
-            adb shell am broadcast -a com.android.systemui.demo -e command clock -e hhmm 0941
-            adb shell am broadcast -a com.android.systemui.demo -e command battery -e level 100 -e plugged false
-            adb shell am broadcast -a com.android.systemui.demo -e command notifications -e visible false
-            scripts/screenshots.sh android
-      - run: node scripts/frame-screenshots.ts android
-        if: always()
-      - name: Push to store-screenshots-android
-        if: always()
-        run: scripts/push-dir.sh store/screenshots store-screenshots-android
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-
   ios:
     name: iOS (6.9" iPhone)
-    # macOS minutes cost 10× – only on manual runs or commits tagged [ios].
     runs-on: macos-latest
     timeout-minutes: 90
     steps:
@@ -135,7 +62,7 @@ jobs:
         run: |
           curl -fsSL "https://get.maestro.mobile.dev" | bash
           echo "$HOME/.maestro/bin" >> "$GITHUB_PATH"
-      - run: scripts/screenshots.sh ios
+      - run: scripts/screenshots.sh
         env:
           # The XCUITest driver needs more than the default 2 min on the macOS runner.
           MAESTRO_DRIVER_STARTUP_TIMEOUT: 600000
@@ -149,7 +76,7 @@ jobs:
             --predicate 'process == "Rastcamp" OR (process == "SpringBoard" AND eventMessage CONTAINS "rastcamp")' \
             | tail -n 20000 > "$dbg/rastcamp.log" || true
           ls -la "$dbg"
-      - run: node scripts/frame-screenshots.ts ios
+      - run: node scripts/frame-screenshots.ts
         if: always()
       - name: Push to store-screenshots-ios
         if: always()

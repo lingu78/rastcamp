@@ -104,8 +104,7 @@
   "navigationApps": {
     "apple": "Apple Maps",
     "google": "Google Maps",
-    "waze": "Waze",
-    "geo": "Other map app"
+    "waze": "Waze"
   },
   "fields": {
     "fee": "Fee",
