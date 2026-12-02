@@ -160,6 +160,8 @@ Definition of done: _iOS-bygge i TestFlight._ (Android-bygge i Internal testing 
 - [x] Kontroll av Liquid Glass i iOS 26-simulatorn (skärmdumpsjobbet, iOS 26.5): flikraden, glasknapparna, sökkortet och rubrikerna ritas som tänkt; flikarnas VoiceOver-etiketter följde inte ett språkbyte – rättat (DECISIONS §21)
 - [x] iOS build 11 (1.0.0) med rättelsen uppladdad till App Store Connect 2026-12-02 – bygget att skicka in
 - [x] App Store-bilderna tagna om med den nya designen (6 per språk, 1320×2868), butikstexterna, granskningsanteckningarna och supportsidan uppdaterade; checklista för inskick i RELEASE steg 5
+- [x] iPhone Duo-bilder (6 per språk, 1398×2034, yttre skärmen) tagna i iPhone Duo-simulatorn (iOS 27.1) på EAS, eftersom GitHubs macOS-maskiner saknar Xcode 27.1: _Actions → EAS → screenshots-duo_. iOS 27 lägger flikraden lodrätt i högerkanten på den yttre skärmen; appen håller sig innanför
+- [ ] iPhone Duo-bilder från den inre skärmen (2007×2853): simulatorn startar ihopfälld; kräver att den kan fällas upp från kommandoraden
 - [ ] 🔑 Inskick: Linus fyller i App Store Connect enligt RELEASE steg 5 och trycker Submit
 - [ ] Integritetspolicyn (senaste sökval sparas lokalt) och supportsidan publiceras från `main`: efter sammanslagning, _Actions → Data → Run workflow_ på `main` med _site_only_ (bara sidorna, utan nytt databygge)
 - [x] Dataflödet: tidsgräns 150 min för bygget (Geofabrik var långsamt 2026-12-02: körningen på `main` avbröts efter 60 min) och valet _site_only_

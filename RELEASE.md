@@ -115,8 +115,11 @@ App Store Connect → **Appar → Rastcamp**:
 4. **iOS App 1.0** (version under "iOS App"), per språk (byt språk uppe till höger):
    - **Screenshots → iPhone 6.9" Display**: dra in `01`–`06` från
      `store/screenshots/final/ios/<sv|nb|en>/` i den ordningen (1320×2868). Andra
-     iPhone-storlekar skalas ned automatiskt. iPhone Duo-bilder: frivilliga tills Apple kräver dem
-     (april 2027 enligt Apples specifikation) – hoppa över.
+     iPhone-storlekar skalas ned automatiskt.
+   - **Screenshots → iPhone Duo**: dra in `01`–`06` från
+     `store/screenshots/final/ios-duo/<sv|nb|en>/` (1398×2034, yttre skärmen). Det ger märket
+     "optimerad för iPhone Duo" på produktsidan; från april 2027 krävs Duo-bilder för alla
+     inskick. Använd App Store Connects förhandsvisning för iPhone Duo för att se resultatet.
    - **Promotional Text**, **Description**, **Keywords**: från `store/listing/<språk>.md`.
    - **Support URL**: `https://lingu78.github.io/rastcamp/support/`; **Marketing URL** (valfri):
      `https://lingu78.github.io/rastcamp/`.

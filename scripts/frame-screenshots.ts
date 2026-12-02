@@ -18,6 +18,28 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const SIZES = { ios: [1320, 2868], 'ios-duo': [2007, 2853] } as const;
 type Platform = keyof typeof SIZES;
 
+/**
+ * iPhone Duo sizes App Store Connect accepts (inner and outer display, portrait and landscape).
+ * A raw shot from one of them keeps its display's size; anything else gets the target's default.
+ */
+const DUO_SIZES: readonly (readonly [number, number])[] = [
+  [2007, 2853],
+  [2853, 2007],
+  [1398, 2034],
+  [2034, 1398],
+];
+
+function canvasSize(
+  platform: Platform,
+  width?: number,
+  height?: number,
+): readonly [number, number] {
+  if (platform !== 'ios-duo' || !width || !height) return SIZES[platform];
+  // Same display, up to rounding: compare aspect ratios.
+  const match = DUO_SIZES.find(([w, h]) => Math.abs(w / h - width / height) < 0.01);
+  return match ?? SIZES[platform];
+}
+
 export const CAPTIONS: Record<string, Record<'sv' | 'nb' | 'en', string>> = {
   '01-map-filter': {
     sv: 'Hitta närmaste ställplats och tömning',
@@ -81,18 +103,21 @@ function lines(text: string, maxChars: number): string[] {
 }
 
 async function frame(platform: Platform, lang: 'sv' | 'nb' | 'en', file: string): Promise<void> {
-  const [W, H] = SIZES[platform];
-  const key = file.replace(/\.png$/, '');
-  const caption = CAPTIONS[key]?.[lang] ?? '';
-  const band = Math.round(H * 0.17);
-  const margin = Math.round(W * 0.07);
   const raw = sharp(join(ROOT, 'store/screenshots/raw', platform, lang, file));
   const meta = await raw.metadata();
+  const [W, H] = canvasSize(platform, meta.width, meta.height);
+  const key = file.replace(/\.png$/, '');
+  const caption = CAPTIONS[key]?.[lang] ?? '';
+  // Sizes follow the short side, so a landscape canvas (iPhone Duo) keeps the same proportions.
+  const S = Math.min(W, H);
+  const landscape = W > H;
+  const band = Math.round(H * 0.17);
+  const margin = Math.round(S * 0.07);
   // Fit the shot below the caption band, also when it is wide (iPhone Duo's inner display).
   const aspect = (meta.width ?? W) / (meta.height ?? H);
   const shotH = Math.round(Math.min(H - band - margin, (W - 2 * margin) / aspect));
   const shotW = Math.round(aspect * shotH);
-  const radius = Math.round(W * 0.05);
+  const radius = Math.round(S * 0.05);
   const shot = await raw
     .resize(shotW, shotH)
     .composite([
@@ -105,9 +130,9 @@ async function frame(platform: Platform, lang: 'sv' | 'nb' | 'en', file: string)
     ])
     .png()
     .toBuffer();
-  const textLines = lines(caption, 26);
+  const textLines = landscape ? [caption] : lines(caption, 26);
   // Shrink long captions so every line keeps a margin on both sides.
-  let fontSize = Math.round(W * 0.062);
+  let fontSize = Math.round(S * 0.062);
   const widest = Math.max(0, ...(await Promise.all(textLines.map((l) => textWidth(l, fontSize)))));
   if (widest > W * 0.88) fontSize = Math.floor((fontSize * W * 0.88) / widest);
   const textY = band / 2 - ((textLines.length - 1) * fontSize * 1.2) / 2 + fontSize * 0.35;

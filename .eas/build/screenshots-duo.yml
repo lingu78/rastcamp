@@ -1,0 +1,52 @@
+# iPhone Duo App Store screenshots on EAS (custom build, eas.json profile "screenshots-duo").
+# GitHub's macOS runners have no Xcode 27.1 yet, so no iPhone Duo simulator; EAS's latest image
+# has Xcode 27.1 with simulators and Maestro. Runs the same Maestro flow as
+# .github/workflows/screenshots.yml and uploads the raw shots (and Maestro's debug output on
+# failure) as a build artifact; the EAS workflow ("screenshots-duo") frames and pushes them.
+build:
+  name: iPhone Duo screenshots
+  steps:
+    - eas/checkout
+    - eas/install_node_modules
+    - eas/prebuild
+    - run:
+        name: Install pods
+        working_directory: ./ios
+        command: pod install
+    - run:
+        name: Build for simulator (Release, unsigned)
+        command: |
+          set -o pipefail
+          xcodebuild -version
+          xcodebuild -workspace ios/Rastcamp.xcworkspace -scheme Rastcamp -configuration Release \
+            -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath build CODE_SIGNING_ALLOWED=NO build | tail -n 40
+    - run:
+        name: Boot the iPhone Duo simulator
+        command: |
+          DUO=$(xcrun simctl list devices available -j | node -e '
+            const d = JSON.parse(require("fs").readFileSync(0, "utf8")).devices;
+            const all = Object.entries(d).filter(([r]) => r.includes("iOS")).flatMap(([r, ds]) => ds.map((x) => ({ ...x, r })));
+            const pick = all.filter((x) => /Duo/i.test(x.name)).sort((a, b) => a.r.localeCompare(b.r, undefined, { numeric: true })).pop();
+            if (pick) { console.log(pick.udid); console.error(pick.name, pick.r); }
+            else console.error("No iPhone Duo simulator. Available:", [...new Set(all.map((x) => x.name))].join(", "));')
+          [ -n "$DUO" ] || exit 1
+          xcrun simctl boot "$DUO"
+          xcrun simctl bootstatus "$DUO" -b
+          xcrun simctl status_bar "$DUO" override --time "9:41" --batteryState charged --batteryLevel 100 --cellularMode active --cellularBars 4 --wifiBars 3 || true
+          xcrun simctl install "$DUO" build/Build/Products/Release-iphonesimulator/Rastcamp.app
+    - run:
+        name: Screenshots (Maestro)
+        command: |
+          export PATH="$HOME/.maestro/bin:$PATH"
+          maestro --version
+          # Keep going on failure: the debug output is uploaded below.
+          MAESTRO_DRIVER_STARTUP_TIMEOUT=600000 scripts/screenshots.sh ios-duo || echo "Screenshots failed – see debug/ in the artifact"
+          mkdir -p store/screenshots/raw/ios-duo store/screenshots/debug
+          tar -czf screenshots-duo.tar.gz -C store/screenshots raw/ios-duo debug
+          ls -la screenshots-duo.tar.gz
+    - eas/upload_artifact:
+        name: Upload screenshots
+        inputs:
+          type: build-artifact
+          path: screenshots-duo.tar.gz

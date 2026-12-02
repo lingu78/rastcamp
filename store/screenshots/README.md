@@ -3,14 +3,18 @@
 App Store-bilderna tas automatiskt i iOS-simulatorn med [Maestro](https://maestro.dev), på
 svenska, norska och engelska, och får sedan en bildtext.
 
-| Mål       | Storlek                      | Enhet i CI                                                |
-| --------- | ---------------------------- | --------------------------------------------------------- |
-| `ios`     | 1320×2868 (6,9")             | Simulator, största iPhone                                 |
-| `ios-duo` | 2007×2853 (iPhone Duo, inre) | iPhone Duo-simulatorn, om maskinens Xcode har den (27.1+) |
+| Mål       | Storlek                                              | Enhet i CI                                          |
+| --------- | ---------------------------------------------------- | --------------------------------------------------- |
+| `ios`     | 1320×2868 (6,9")                                     | Simulator, största iPhone                           |
+| `ios-duo` | 2007×2853 (iPhone Duo, inre) eller 1398×2034 (yttre) | iPhone Duo-simulatorn på EAS (Xcode 27.1); se nedan |
 
-iPhone Duo-bilder krävs från april 2027 för appar byggda med iOS 27.1 SDK och ger märket
-"gjord för iPhone Duo" i App Store (enligt Apples skärmdumpsspecifikation; kontrollera i App Store
-Connect vid inskick).
+iPhone Duo-bilder ger märket "optimerad för iPhone Duo" på produktsidan i App Store och krävs för
+alla inskick från april 2027 (Apple, 5 oktober 2026). Bygget ska vara kompilerat med Xcode 27.1.
+GitHubs macOS-maskiner har ännu bara Xcode 26.6 (ingen Duo-simulator), så Duo-bilderna tas på EAS:
+_Actions → EAS → Run workflow_ med _screenshots-duo_ (ett simulatorbygge enligt
+`.eas/build/screenshots-duo.yml`, samma Maestro-flöde). Resultatet hamnar på grenen
+`store-screenshots-ios-duo` (`raw/ios-duo/`, `final/ios-duo/`, `debug/` vid fel). Ramen behåller
+skärmens storlek (inre eller yttre skärm, stående eller liggande).
 
 Bilder (6 per språk): `01-map-filter`, `02-nearby`, `03-detail`, `04-favorites`, `05-offline`, `06-search`.
 
