@@ -28,7 +28,7 @@ STRAIGHT TO THE ANSWER
 • Tap a place for fee, opening hours, electricity, shower, toilets, water, waste disposal, dogs and contact details – when the information exists.
 • "Navigate" opens Apple Maps, Google Maps or Waze with the route ready – just tap Go.
 • Save favourites for the trip.
-• Search for a town, island or national park and see what is nearby – or search by the name of a place.
+• Search for a town, island or national park right from the search field on the map and see what is nearby – or search by the name of a place. Under "Find nearby", one tap shows, say, every dump station around you, and your recent searches stay at hand.
 
 FREE, NO ACCOUNT, NO ADS
 No account, no sign-in, no ads, no in-app purchases. Rastcamp collects no data about you. Your location is only used on your phone to calculate distances.
@@ -36,7 +36,7 @@ No account, no sign-in, no ads, no in-app purchases. Rastcamp collects no data a
 ALWAYS FRESH DATA
 Places come from OpenStreetMap and are updated every month. The app downloads new data automatically when you are online. Spotted a mistake? Tap "Report an error" and fix it in OpenStreetMap – helping every other traveller too.
 
-English, Swedish and Norwegian. Dark mode.
+Follows the new iOS design with Liquid Glass. English, Swedish and Norwegian. Dark mode.
 
 Place data © OpenStreetMap contributors, available under the Open Database License (ODbL). Map © OpenMapTiles, OpenFreeMap.
 
