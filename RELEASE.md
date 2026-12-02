@@ -92,7 +92,8 @@ till 10 000, via e-post eller en offentlig länk) kräver att Apple granskar det
 
 Allt underlag finns i repot; du klistrar in och trycker. Förutsättningar: supportsidan och
 integritetspolicyn är publicerade (<https://lingu78.github.io/rastcamp/support/> och
-<https://lingu78.github.io/rastcamp/privacy/> visar sidorna – publiceras av _Data_ från `main`)
+<https://lingu78.github.io/rastcamp/privacy/> visar sidorna – publiceras av _Actions → Data → Run
+workflow_ på `main`, med _site_only_ ikryssat om bara sidorna ändrats)
 och det senaste bygget syns under TestFlight.
 
 App Store Connect → **Appar → Rastcamp**:

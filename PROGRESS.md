@@ -158,7 +158,8 @@ Definition of done: _iOS-bygge i TestFlight._ (Android-bygge i Internal testing 
 - [x] iOS build 9 (1.0.0) med Liquid Glass-designen uppladdad till App Store Connect 2026-12-02 (Xcode 27.1)
 - [x] Sökningen som glaskort över kartan, som i Apple Kartor: Senaste och Hitta i närheten, flikraden döljs medan man söker (DECISIONS §21); ersätter sökfliken i build 9. iOS build 10 med detta uppladdad till App Store Connect 2026-12-02
 - [ ] Kontroll av Liquid Glass i iOS 26-simulatorn (skärmdumpsjobbet) och på Linus telefon
-- [ ] Integritetspolicyn (senaste sökval sparas lokalt) publiceras från `main`: efter sammanslagning, kör _Actions → Data → Run workflow_ på `main` (annars vid nästa månadskörning)
+- [ ] Integritetspolicyn (senaste sökval sparas lokalt) och supportsidan publiceras från `main`: efter sammanslagning, _Actions → Data → Run workflow_ på `main` med _site_only_ (bara sidorna, utan nytt databygge)
+- [x] Dataflödet: tidsgräns 150 min för bygget (Geofabrik var långsamt 2026-12-02: körningen på `main` avbröts efter 60 min) och valet _site_only_
 
 ## Kända begränsningar i utvecklingsmiljön
 
