@@ -89,6 +89,7 @@
     "title": "Place",
     "notFound": "Place not found.",
     "navigate": "Navigate",
+    "navigateWith": "Navigate with",
     "saveFavorite": "Save favourite",
     "removeFavorite": "Remove favourite",
     "share": "Share",
@@ -99,6 +100,12 @@
     "distanceFrom": "{{distance}} {{direction}}",
     "shareMessage": "{{name}} ({{category}})",
     "dataSource": "Data: © OpenStreetMap contributors"
+  },
+  "navigationApps": {
+    "apple": "Apple Maps",
+    "google": "Google Maps",
+    "waze": "Waze",
+    "geo": "Other map app"
   },
   "fields": {
     "fee": "Fee",

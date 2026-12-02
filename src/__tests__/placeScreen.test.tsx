@@ -1,6 +1,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
-import { Linking, Platform, Share } from 'react-native';
+import { Alert, Linking, Share } from 'react-native';
 
 import PlaceScreen from '@/app/place/[key]';
 import { PoiDataProvider } from '@/data/DataProvider';
@@ -28,6 +28,8 @@ async function renderPlace(key: string) {
 
 describe('detail view (F6, F8)', () => {
   const openURL = jest.spyOn(Linking, 'openURL').mockResolvedValue(true);
+  const canOpenURL = jest.spyOn(Linking, 'canOpenURL').mockResolvedValue(false);
+  const alert = jest.spyOn(Alert, 'alert').mockImplementation(() => undefined);
 
   beforeEach(async () => {
     await i18n.changeLanguage('sv');
@@ -35,6 +37,8 @@ describe('detail view (F6, F8)', () => {
     await AsyncStorage.clear();
     locationStore.set({ permission: 'granted', position: { lat: 59.91, lon: 10.75 } });
     openURL.mockClear();
+    canOpenURL.mockResolvedValue(false);
+    alert.mockClear();
   });
 
   it('shows name, category, distance and only the fields that have data', async () => {
@@ -55,13 +59,27 @@ describe('detail view (F6, F8)', () => {
     expect(screen.getByText('Tömning gråvatten')).toBeOnTheScreen();
   });
 
-  it('"Navigera dit" hands over to the platform map app', async () => {
+  it('"Navigera dit" opens Apple Maps straight away when it is the only map app', async () => {
     await renderPlace('n1/caravan_site');
     await fireEvent.press(screen.getByRole('button', { name: 'Navigera dit' }));
-    const url = openURL.mock.calls[0]?.[0] as string;
-    if (Platform.OS === 'ios')
-      expect(url).toMatch(/^https:\/\/maps\.apple\.com\/\?daddr=59\.910000,10\.750000/);
-    else expect(url).toMatch(/^geo:59\.910000,10\.750000\?q=/);
+    expect(alert).not.toHaveBeenCalled();
+    expect(openURL.mock.calls[0]?.[0]).toMatch(
+      /^https:\/\/maps\.apple\.com\/\?daddr=59\.910000,10\.750000&q=.+&dirflg=d$/,
+    );
+  });
+
+  it('"Navigera dit" lets the user choose when Google Maps or Waze is installed', async () => {
+    canOpenURL.mockImplementation(async (url) => url === 'comgooglemaps://');
+    await renderPlace('n1/caravan_site');
+    await fireEvent.press(screen.getByRole('button', { name: 'Navigera dit' }));
+    expect(openURL).not.toHaveBeenCalled();
+    const [title, , buttons] = alert.mock.calls[0]!;
+    expect(title).toBe('Navigera med');
+    expect(buttons?.map((b) => b.text)).toEqual(['Apple Kartor', 'Google Maps', 'Avbryt']);
+    await act(async () => buttons?.[1]?.onPress?.());
+    expect(openURL).toHaveBeenCalledWith(
+      'comgooglemaps://?daddr=59.910000,10.750000&directionsmode=driving',
+    );
   });
 
   it('"Rapportera fel" opens an OSM note in the browser', async () => {

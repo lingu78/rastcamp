@@ -226,3 +226,23 @@ fungerar på Linus iPhone.
   `reinstall`, `search`; resultat på grenen `ios-repro-<commit>`).
 - Ses en krasch på en riktig telefon (TestFlight-feedback, kraschloggar i App Store Connect)
   tas den upp med högsta prioritet.
+
+## 18. Navigera dit: välj kartapp, ingen egen navigering (önskemål 2026-12-02)
+
+Linus önskemål: navigering i appen, eller annars att Apple Kartor eller Google Maps öppnas med
+destinationen ifylld och redo att trycka Kör. Beslut: **ingen egen sväng-för-sväng-navigering**. Det
+kräver en ruttjänst med nyckel som inte får ligga i appen (§14), ett navigerings-SDK och att
+användarens position skickas till en tjänst, och kartapparna gör det bättre och gratis.
+
+- "Navigera dit" frågar iOS vilka kartappar som finns (`canOpenURL`, schemana `comgooglemaps` och
+  `waze` i `LSApplicationQueriesSchemes`). Finns bara Apple Kartor öppnas den direkt som förut; finns
+  Google Maps eller Waze visas en ruta "Navigera med" (Apple Kartor / Google Maps / Waze / Avbryt).
+- Apple Kartor: `maps.apple.com/?daddr=…&dirflg=d` (bilrutt, knappen Kör). Google Maps:
+  `comgooglemaps://?daddr=…&directionsmode=driving` (bilrutt, knappen Starta). Waze:
+  `waze://?ll=…&navigate=yes` (Waze startar navigeringen själv). Går appen inte att öppna används
+  Google Maps på webben.
+- Rutan är en vanlig dialog (`Alert`), inte ett åtgärdsblad: React Native förankrar åtgärdsblad bara
+  på iPad, och på en telefon med bred skärm (iPhone Duos inre skärm) skulle det visas som en popover
+  utan förankring.
+- Inget val sparas och ingen data lämnar appen förrän användaren själv valt en kartapp; integritets-
+  uppgifterna är oförändrade.

@@ -14,7 +14,8 @@ import { favoriteToPoi, toggleFavorite, useFavorites } from '@/state/favorites';
 import { useReferencePoint } from '@/state/location';
 import { useTheme } from '@/theme/useTheme';
 import { bearing, cardinal, formatDistance, haversine } from '@/utils/geo';
-import { mapLinkUrl, openNavigation, reportUrl } from '@/utils/links';
+import { mapLinkUrl, reportUrl } from '@/utils/links';
+import { openNavigation } from '@/utils/navigation';
 
 const ICONS = {
   navigate: 'M3 11.5 21 3l-8.5 18-2-7.5Z',

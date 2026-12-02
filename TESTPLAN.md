@@ -44,7 +44,9 @@ telefonmodell, OS-version och appversion (Mer → Appversion) om något inte st�
 
 - [ ] Namnet visas (eller kategorinamnet om platsen saknar namn), kategori, avstånd och koordinater.
 - [ ] Bara fält som har data visas (avgift, öppettider, telefon, webbplats, el, dusch, toalett, vatten, tömning gråvatten/kassett, max antal, hundar, beskrivning).
-- [ ] **Navigera dit** öppnar Apple Kartor (iPhone) / Google Maps eller vald kartapp (Android) med vägbeskrivning dit.
+- [ ] **Navigera dit** med bara Apple Kartor installerat: Kartor öppnas direkt med bilrutten till platsen och knappen **Kör/Go** redo.
+- [ ] **Navigera dit** med Google Maps och/eller Waze installerat: en ruta "Navigera med" visar de installerade apparna + Avbryt; varje app öppnas med platsen som mål (Google Maps: bilrutt med Starta; Waze: navigeringen startar).
+- [ ] Android: valet visar Google Maps och "Annan kartapp" (systemets appväljare).
 - [ ] Telefonnummer går att ringa, webbplats öppnas i webbläsaren.
 - [ ] **Dela** öppnar delningsmenyn med namn, koordinater och kartlänk.
 - [ ] **Rapportera fel** öppnar openstreetmap.org i webbläsaren med en ny anteckning på platsen.

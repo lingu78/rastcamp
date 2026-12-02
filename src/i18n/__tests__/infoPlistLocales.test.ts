@@ -22,4 +22,11 @@ describe('iOS Info.plist strings', () => {
       expect(strings.ios.NSMotionUsageDescription.length).toBeGreaterThan(20);
     }
   });
+
+  it('may ask whether Google Maps and Waze are installed', () => {
+    // Without these, canOpenURL always says no and "Navigera dit" only offers Apple Maps.
+    expect(appJson.expo.ios.infoPlist.LSApplicationQueriesSchemes).toEqual(
+      expect.arrayContaining(['comgooglemaps', 'waze']),
+    );
+  });
 });

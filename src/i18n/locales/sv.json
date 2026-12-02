@@ -89,6 +89,7 @@
     "title": "Plats",
     "notFound": "Platsen hittades inte.",
     "navigate": "Navigera dit",
+    "navigateWith": "Navigera med",
     "saveFavorite": "Spara favorit",
     "removeFavorite": "Ta bort favorit",
     "share": "Dela",
@@ -99,6 +100,12 @@
     "distanceFrom": "{{distance}} {{direction}}",
     "shareMessage": "{{name}} ({{category}})",
     "dataSource": "Data: © OpenStreetMap contributors"
+  },
+  "navigationApps": {
+    "apple": "Apple Kartor",
+    "google": "Google Maps",
+    "waze": "Waze",
+    "geo": "Annan kartapp"
   },
   "fields": {
     "fee": "Avgift",

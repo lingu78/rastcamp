@@ -89,6 +89,7 @@
     "title": "Sted",
     "notFound": "Fant ikke stedet.",
     "navigate": "Naviger dit",
+    "navigateWith": "Naviger med",
     "saveFavorite": "Lagre favoritt",
     "removeFavorite": "Fjern favoritt",
     "share": "Del",
@@ -99,6 +100,12 @@
     "distanceFrom": "{{distance}} {{direction}}",
     "shareMessage": "{{name}} ({{category}})",
     "dataSource": "Data: © OpenStreetMap contributors"
+  },
+  "navigationApps": {
+    "apple": "Apple Kart",
+    "google": "Google Maps",
+    "waze": "Waze",
+    "geo": "Annen kartapp"
   },
   "fields": {
     "fee": "Avgift",
