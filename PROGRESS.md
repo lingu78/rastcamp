@@ -157,7 +157,10 @@ Definition of done: _iOS-bygge i TestFlight._ (Android-bygge i Internal testing 
 - [x] Systemets flikrad med Liquid Glass och SF Symbols, sök som egen knapp i flikraden, glas på kartans kontroller och platsbladet, stora rubriker, listor utan grå rand i kanten (DECISIONS §21)
 - [x] iOS build 9 (1.0.0) med Liquid Glass-designen uppladdad till App Store Connect 2026-12-02 (Xcode 27.1)
 - [x] Sökningen som glaskort över kartan, som i Apple Kartor: Senaste och Hitta i närheten, flikraden döljs medan man söker (DECISIONS §21); ersätter sökfliken i build 9. iOS build 10 med detta uppladdad till App Store Connect 2026-12-02
-- [ ] Kontroll av Liquid Glass i iOS 26-simulatorn (skärmdumpsjobbet) och på Linus telefon
+- [x] Kontroll av Liquid Glass i iOS 26-simulatorn (skärmdumpsjobbet, iOS 26.5): flikraden, glasknapparna, sökkortet och rubrikerna ritas som tänkt; flikarnas VoiceOver-etiketter följde inte ett språkbyte – rättat (DECISIONS §21)
+- [x] iOS build 11 (1.0.0) med rättelsen uppladdad till App Store Connect 2026-12-02 – bygget att skicka in
+- [x] App Store-bilderna tagna om med den nya designen (6 per språk, 1320×2868), butikstexterna, granskningsanteckningarna och supportsidan uppdaterade; checklista för inskick i RELEASE steg 5
+- [ ] 🔑 Inskick: Linus fyller i App Store Connect enligt RELEASE steg 5 och trycker Submit
 - [ ] Integritetspolicyn (senaste sökval sparas lokalt) och supportsidan publiceras från `main`: efter sammanslagning, _Actions → Data → Run workflow_ på `main` med _site_only_ (bara sidorna, utan nytt databygge)
 - [x] Dataflödet: tidsgräns 150 min för bygget (Geofabrik var långsamt 2026-12-02: körningen på `main` avbröts efter 60 min) och valet _site_only_
 
