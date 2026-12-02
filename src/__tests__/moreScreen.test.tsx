@@ -52,7 +52,7 @@ describe('Mer tab (F10)', () => {
   });
 
   it('opens the licences and the privacy policy', async () => {
-    const openURL = jest.spyOn(Linking, 'openURL').mockResolvedValue(true);
+    const openURL = jest.spyOn(Linking, 'openURL').mockResolvedValue();
     await renderMore();
     await fireEvent.press(screen.getByRole('button', { name: 'Datakällor och licenser' }));
     expect(mockPush).toHaveBeenCalledWith('/licenses');

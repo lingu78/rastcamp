@@ -61,7 +61,7 @@ describe('links (F6)', () => {
     const openURL = jest
       .spyOn(Linking, 'openURL')
       .mockRejectedValueOnce(new Error('no app'))
-      .mockResolvedValue(true);
+      .mockResolvedValue();
     await openNavigationIn('waze', poi, 'Bobil & Co');
     expect(openURL).toHaveBeenLastCalledWith(
       'https://www.google.com/maps/dir/?api=1&destination=59.910000,10.750000&travelmode=driving',

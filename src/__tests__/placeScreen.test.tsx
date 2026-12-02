@@ -27,7 +27,7 @@ async function renderPlace(key: string) {
 }
 
 describe('detail view (F6, F8)', () => {
-  const openURL = jest.spyOn(Linking, 'openURL').mockResolvedValue(true);
+  const openURL = jest.spyOn(Linking, 'openURL').mockResolvedValue();
   const canOpenURL = jest.spyOn(Linking, 'canOpenURL').mockResolvedValue(false);
   const alert = jest.spyOn(Alert, 'alert').mockImplementation(() => undefined);
 
@@ -91,7 +91,9 @@ describe('detail view (F6, F8)', () => {
   });
 
   it('shares the place', async () => {
-    const share = jest.spyOn(Share, 'share').mockResolvedValue({ action: 'sharedAction' });
+    const share = jest
+      .spyOn(Share, 'share')
+      .mockResolvedValue({ action: 'sharedAction', activityType: undefined });
     await renderPlace('n6/lpg');
     await fireEvent.press(screen.getByRole('button', { name: 'Dela' }));
     expect(share.mock.calls[0]?.[0]).toMatchObject({
