@@ -299,16 +299,22 @@ borde fortsätta.
   egen: Liquid Glass på iOS 26 och senare, flyter över kartan, krymper när en lista rullas och
   hanterar skärmens kanter själv. Ikonerna är SF Symbols (`map`, `location`, `star`,
   `ellipsis`). Före iOS 26 blir det den vanliga genomskinliga flikraden.
-- **Sök är en egen knapp i flikraden** (`role="search"`), som i Apples appar med flikar (Musik,
-  Bilder, App Store): inom räckhåll för tummen, och sökfältet är systemets (i rubriken; på
-  iOS 26 nere vid flikraden). Sökfältet överst på kartan är borta; en vald ort visas som ett
-  glaschip på kartan ("Åre ✕"), som söker igen vid tryck. Apple Kartor har ingen flikrad och
-  lägger sökningen i ett blad längst ned; med fyra flikar är sökknappen motsvarigheten.
+- **Sökningen är ett glaskort över kartan**, som i Apple Kartor (Linus visade Apple Kartors
+  sökning på den inre skärmen): ett glasfält "Sök ort eller plats" överst på kartan öppnar
+  kortet (`SearchPanel`) med sökfält och en rund glasknapp för Stäng. På en bred skärm (från
+  700 punkter, t.ex. iPhone Duo uppfälld) ligger kortet till vänster och kartan syns bredvid; på
+  en vanlig iPhone täcker det bredden. Det går från toppen ned till tangentbordet, och
+  flikraden döljs medan man söker. Tomt sökfält visar **Senaste** (de senaste sex valen, sparas
+  bara i telefonen, kan rensas) och **Hitta i närheten** (kategorierna; ett tryck visar bara den
+  kategorin på kartan runt användaren). En vald ort visas i glasfältet med ett kryss. Ett
+  första försök med sök som egen knapp i flikraden (`role="search"`, systemets sökfält) gav en
+  helvit sökskärm utan karta och ersattes samma dag. Integritetspolicyn nämner nu de senaste
+  sökvalen (lokalt, skickas aldrig).
 - **Glas på kartan** (`expo-glass-effect`, `GlassSurface` i `src/components/Glass.tsx`):
-  filterknappar (vald kategori tonas i kategorins färg), "Centrera på mig", vald ort och
-  attributionen. Före iOS 26 samma kort som tidigare (vit yta, hårfin kant, skugga).
-- **Rubriker:** Närmast, Favoriter, Mer och Sök har systemets rubrik med stor titel i en egen
-  stack per flik (`TabStack`); på iOS 26 ritar systemet den genomskinlig med mjuk kant när
+  sökfältet, filterknappar (vald kategori tonas i kategorins färg), "Centrera på mig",
+  sökkortet och attributionen. Före iOS 26 samma kort som tidigare (vit yta, hårfin kant, skugga).
+- **Rubriker:** Närmast, Favoriter och Mer har systemets rubrik med stor titel i en egen stack
+  per flik (`TabStack`); på iOS 26 ritar systemet den genomskinlig med mjuk kant när
   listan rullar under.
 - **Platsbladet** är systemets blad (som förut); på iOS 26 är innehållet genomskinligt så att
   bladets Liquid Glass syns, med en rund glasknapp för Stäng, som i Apple Kartor.

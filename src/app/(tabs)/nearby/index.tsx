@@ -14,6 +14,7 @@ import { nearbyRows } from '@/data/nearbyRows';
 import { useSelectedCategories, visibleCategories } from '@/state/filters';
 import { useLocationState, useReferencePoint } from '@/state/location';
 import { clearSearchedPlace } from '@/state/searchedPlace';
+import { openSearchPanel } from '@/state/searchPanel';
 import { readableColumn, useSideInsets } from '@/theme/layout';
 import { useTheme } from '@/theme/useTheme';
 
@@ -79,7 +80,10 @@ export default function NearbyScreen() {
                 </Pressable>
               ) : (
                 <Pressable
-                  onPress={() => router.navigate('/search')}
+                  onPress={() => {
+                    router.navigate('/');
+                    openSearchPanel();
+                  }}
                   accessibilityRole="button"
                   hitSlop={8}
                   style={styles.referenceAction}>

@@ -35,7 +35,10 @@ telefonmodell, OS-version och appversion (Mer → Appversion) om något inte st�
 
 ## 3b. Sök ort eller plats
 
-- [ ] Tryck på sökknappen (förstoringsglaset) i flikraden → sökfältet öppnas med tangentbordet → sök "are" → **Åre** (Ort · Sverige) visas överst. Tryck på den → kartan visas, flyttar sig till Åre och en mörk ringmarkör visas; uppe på kartan syns "Åre" med ett kryss som tar bort valet.
+- [ ] Tryck på **Sök ort eller plats** överst på kartan → ett glaskort öppnas över kartan (till vänster på en bred skärm, kartan syns bredvid) med tangentbordet uppe, och flikraden försvinner. Utan sökord visas **Hitta i närheten** med kategorierna.
+- [ ] Sök "are" → **Åre** (Ort · Sverige) visas överst. Tryck på den → kortet stängs, kartan flyttar sig till Åre och en mörk ringmarkör visas; i sökfältet står "Åre" med ett kryss som tar bort valet.
+- [ ] Öppna sökningen igen → Åre ligger under **Senaste**. **Rensa** tömmer listan.
+- [ ] **Hitta i närheten** → **Tömning** → kortet stängs och kartan visar bara tömningsstationer runt dig.
 - [ ] **Närmast** visar nu "Avstånd från Åre" och sorterar efter avstånd därifrån. **Rensa** → tillbaka till din position.
 - [ ] Sök "helsingfors" → **Helsinki (Helsingfors)** hittas. Sök en by → den visas som "Ort · nära <stad> · <land>".
 - [ ] Sök på namnet på en camping → den syns under "Platser i appen"; tryck → detaljvyn öppnas och kartan flyttar sig dit.

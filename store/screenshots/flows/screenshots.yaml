@@ -103,19 +103,16 @@ appId: no.rastcamp.app
 - assertVisible: '${CLEAR_SEARCH}'
 - takeScreenshot: 05-offline
 
-# 6) Location search: the search button in the tab bar opens the system search field
-# (results only – no place is chosen). Last, so nothing has to close the search again.
+# 6) Location search: the glass search panel over the map (results only – no place is
+# chosen). Last, so nothing has to close the panel again.
+- tapOn: '${TAB_MAP}'
 - retry:
     maxRetries: 3
     commands:
-      - tapOn: '${TAB_SEARCH}'
+      - tapOn: '${SEARCH_PLACE}'
       - extendedWaitUntil:
-          visible: '${SEARCH_HINT}'
+          visible: '${FIND_NEARBY}'
           timeout: 10000
-# The field is usually focused already (iOS activates it with the tab).
-- tapOn:
-    text: '${SEARCH_PLACE}'
-    optional: true
 - inputText: '${SEARCH_QUERY}'
 - extendedWaitUntil:
     visible: '${PLACES_HEADER}'

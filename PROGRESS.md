@@ -156,7 +156,9 @@ Definition of done: _iOS-bygge i TestFlight._ (Android-bygge i Internal testing 
 - [x] iOS build 8 (1.0.0) uppladdad till App Store Connect 2026-12-02 från `main` efter sammanslagningen (samma appkod som build 7)
 - [x] Systemets flikrad med Liquid Glass och SF Symbols, sök som egen knapp i flikraden, glas på kartans kontroller och platsbladet, stora rubriker, listor utan grå rand i kanten (DECISIONS §21)
 - [x] iOS build 9 (1.0.0) med Liquid Glass-designen uppladdad till App Store Connect 2026-12-02 (Xcode 27.1)
+- [x] Sökningen som glaskort över kartan, som i Apple Kartor: Senaste och Hitta i närheten, flikraden döljs medan man söker (DECISIONS §21); ersätter sökfliken i build 9
 - [ ] Kontroll av Liquid Glass i iOS 26-simulatorn (skärmdumpsjobbet) och på Linus telefon
+- [ ] Integritetspolicyn (senaste sökval sparas lokalt) publiceras från `main`: efter sammanslagning, kör _Actions → Data → Run workflow_ på `main` (annars vid nästa månadskörning)
 
 ## Kända begränsningar i utvecklingsmiljön
 

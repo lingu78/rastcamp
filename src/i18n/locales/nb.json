@@ -4,8 +4,7 @@
     "map": "Kart",
     "nearby": "Nærmest",
     "favorites": "Favoritter",
-    "more": "Mer",
-    "search": "Søk"
+    "more": "Mer"
   },
   "categories": {
     "caravan_site": "Bobilplass",
@@ -155,6 +154,9 @@
     "near": "nær {{place}}",
     "useMyPosition": "Vis plasser nær min posisjon",
     "placeRowA11y": "{{name}}, {{details}}",
+    "recents": "Nylig",
+    "findNearby": "Finn i nærheten",
+    "showCategory": "Vis {{category}} på kartet",
     "loading": "Laster steder …"
   },
   "placeTypes": {

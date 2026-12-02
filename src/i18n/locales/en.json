@@ -4,8 +4,7 @@
     "map": "Map",
     "nearby": "Nearby",
     "favorites": "Favourites",
-    "more": "More",
-    "search": "Search"
+    "more": "More"
   },
   "categories": {
     "caravan_site": "Motorhome stop",
@@ -155,6 +154,9 @@
     "near": "near {{place}}",
     "useMyPosition": "Show places near my location",
     "placeRowA11y": "{{name}}, {{details}}",
+    "recents": "Recents",
+    "findNearby": "Find nearby",
+    "showCategory": "Show {{category}} on the map",
     "loading": "Loading places …"
   },
   "placeTypes": {

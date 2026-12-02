@@ -8,6 +8,7 @@ import i18n from '@/i18n';
 import { filterStore } from '@/state/filters';
 import { locationStore } from '@/state/location';
 import { requestCamera, searchedPlaceStore } from '@/state/searchedPlace';
+import { searchPanelStore } from '@/state/searchPanel';
 
 import { cameraCalls } from '../../test/maplibreMock';
 import { testPoiFile } from '../../test/fixtures';
@@ -37,6 +38,7 @@ describe('map screen (F1–F4)', () => {
     filterStore.set([]);
     locationStore.set({ permission: 'undetermined', position: null });
     searchedPlaceStore.set(null);
+    searchPanelStore.set(false);
     mockPush.mockClear();
     mockNavigate.mockClear();
     await i18n.changeLanguage('sv');
@@ -86,21 +88,17 @@ describe('map screen (F1–F4)', () => {
     expect(screen.getByTestId('user-location-dot')).toBeOnTheScreen();
   });
 
-  it('leaves searching to the tab bar until a place is chosen, then shows it as a chip', async () => {
+  it('opens the search panel over the map from the search field, without the tab bar', async () => {
     await renderMap();
+    expect(screen.queryByText('Hitta i närheten')).toBeNull();
+    await fireEvent.press(screen.getByRole('search', { name: 'Sök ort eller plats' }));
+    expect(searchPanelStore.get()).toBe(true);
+    // The field on the map gives way to the panel's text field.
     expect(screen.queryByRole('search')).toBeNull();
-    await act(() =>
-      searchedPlaceStore.set({
-        name: 'Åre',
-        type: 'village',
-        lat: 63.4,
-        lon: 13.08,
-        country: 'SE',
-        near: null,
-      }),
-    );
-    await fireEvent.press(screen.getByRole('search', { name: 'Sök ort eller plats: Åre' }));
-    expect(mockNavigate).toHaveBeenCalledWith('/search');
+    expect(screen.getByLabelText('Sök ort eller plats')).toBeOnTheScreen();
+    expect(screen.getByText('Hitta i närheten')).toBeOnTheScreen();
+    await fireEvent.press(screen.getByRole('button', { name: 'Stäng' }));
+    expect(searchPanelStore.get()).toBe(false);
   });
 
   it('shows the chosen place with a marker and lets you clear it', async () => {
@@ -133,7 +131,7 @@ describe('map screen (F1–F4)', () => {
   it('keeps the map controls inside the side insets, as a card on a wide display', async () => {
     await renderMap({ left: 30, right: 30 });
     const styles = [];
-    for (let el = screen.getByLabelText('Filtrera kategorier'); el; el = el.parent!) {
+    for (let el = screen.getByRole('search'); el; el = el.parent!) {
       styles.push(StyleSheet.flatten(el.props.style));
       if (!el.parent) break;
     }

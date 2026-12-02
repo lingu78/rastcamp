@@ -4,8 +4,7 @@
     "map": "Karta",
     "nearby": "Närmast",
     "favorites": "Favoriter",
-    "more": "Mer",
-    "search": "Sök"
+    "more": "Mer"
   },
   "categories": {
     "caravan_site": "Ställplats",
@@ -155,6 +154,9 @@
     "near": "nära {{place}}",
     "useMyPosition": "Visa platser nära min position",
     "placeRowA11y": "{{name}}, {{details}}",
+    "recents": "Senaste",
+    "findNearby": "Hitta i närheten",
+    "showCategory": "Visa {{category}} på kartan",
     "loading": "Laddar orter …"
   },
   "placeTypes": {

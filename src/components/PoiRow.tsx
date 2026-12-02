@@ -12,10 +12,16 @@ import { useTheme } from '@/theme/useTheme';
 import { CategoryIcon } from './CategoryIcon';
 import { ThemedText } from './ThemedText';
 
-type Props = { poi: Poi; from: LatLon; onPress: (poi: Poi) => void };
+type Props = {
+  poi: Poi;
+  from: LatLon;
+  onPress: (poi: Poi) => void;
+  /** No background of its own (rows on the glass search panel). */
+  plain?: boolean;
+};
 
 /** One row in the nearby/favourites/search lists (spec F5). */
-export const PoiRow = memo(function PoiRow({ poi, from, onPress }: Props) {
+export const PoiRow = memo(function PoiRow({ poi, from, onPress, plain = false }: Props) {
   const { t, i18n } = useTranslation();
   const theme = useTheme();
   const language = i18n.language as AppLanguage;
@@ -36,7 +42,10 @@ export const PoiRow = memo(function PoiRow({ poi, from, onPress }: Props) {
       }
       style={({ pressed }) => [
         styles.row,
-        { backgroundColor: pressed ? theme.surfaceAlt : theme.surface, borderColor: theme.border },
+        {
+          backgroundColor: pressed ? theme.surfaceAlt : plain ? 'transparent' : theme.surface,
+          borderColor: theme.border,
+        },
       ]}>
       <CategoryIcon category={poi.cat} size={40} />
       <View style={styles.text}>

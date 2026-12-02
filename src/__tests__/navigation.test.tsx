@@ -16,14 +16,14 @@ describe('tab navigation', () => {
     languagePreferenceStore.set('auto');
   });
 
-  it('has the map, three lists and search as native tabs, in Swedish (device locale)', async () => {
+  it('has the map and three lists as native tabs, in Swedish (device locale)', async () => {
     await renderRouter('./src/app');
-    expect(tabTitles()).toEqual(['Karta', 'Närmast', 'Favoriter', 'Mer', 'Sök']);
+    expect(tabTitles()).toEqual(['Karta', 'Närmast', 'Favoriter', 'Mer']);
   });
 
   it('uses the Norwegian labels when the user picked bokmål', async () => {
     setLanguagePreference('nb');
     await renderRouter('./src/app');
-    expect(tabTitles()).toEqual(['Kart', 'Nærmest', 'Favoritter', 'Mer', 'Søk']);
+    expect(tabTitles()).toEqual(['Kart', 'Nærmest', 'Favoritter', 'Mer']);
   });
 });

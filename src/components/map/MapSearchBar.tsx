@@ -1,4 +1,3 @@
-import { useRouter } from 'expo-router';
 import { Pressable, StyleSheet } from 'react-native';
 import Svg, { Circle, Path } from 'react-native-svg';
 import { useTranslation } from 'react-i18next';
@@ -6,80 +5,90 @@ import { useTranslation } from 'react-i18next';
 import { GlassSurface } from '@/components/Glass';
 import { ThemedText } from '@/components/ThemedText';
 import { clearSearchedPlace, useSearchedPlace } from '@/state/searchedPlace';
+import { openSearchPanel } from '@/state/searchPanel';
 import { useTheme } from '@/theme/useTheme';
 
 /**
- * The place chosen in the search, as a glass chip on the map ("Åre ✕"). Searching itself is the
- * search button in the tab bar, within reach of the thumb as in Apple's apps; nothing shows here
- * until a place has been chosen. Tapping the name searches again.
+ * "Sök ort eller plats" as a glass field on the map, like Apple Maps; it opens the search panel.
+ * Shows the chosen place with a clear button.
  */
 export function MapSearchBar() {
   const { t } = useTranslation();
   const theme = useTheme();
-  const router = useRouter();
   const place = useSearchedPlace();
-  if (!place) return null;
 
   return (
-    <GlassSurface interactive style={styles.chip}>
+    <GlassSurface interactive style={styles.bar}>
       <Pressable
-        onPress={() => router.navigate('/search')}
+        onPress={openSearchPanel}
         accessibilityRole="search"
-        accessibilityLabel={`${t('search.placeholder')}: ${place.name}`}
+        accessibilityLabel={
+          place ? `${t('search.placeholder')}: ${place.name}` : t('search.placeholder')
+        }
         style={styles.open}>
-        <Svg width={18} height={18} viewBox="0 0 24 24" accessible={false}>
-          <Path
-            d="M12 21s-6.5-6.2-6.5-11a6.5 6.5 0 0 1 13 0c0 4.8-6.5 11-6.5 11Z"
-            stroke={theme.primary}
+        <Svg width={20} height={20} viewBox="0 0 24 24" accessible={false}>
+          <Circle
+            cx={11}
+            cy={11}
+            r={6.5}
+            stroke={theme.textSecondary}
             strokeWidth={2}
-            strokeLinejoin="round"
             fill="none"
           />
-          <Circle cx={12} cy={10} r={2.3} fill={theme.primary} />
-        </Svg>
-        <ThemedText numberOfLines={1} style={styles.text}>
-          {place.name}
-        </ThemedText>
-      </Pressable>
-      <Pressable
-        onPress={clearSearchedPlace}
-        accessibilityRole="button"
-        accessibilityLabel={t('search.clearPlace', { place: place.name })}
-        hitSlop={10}
-        style={styles.clear}>
-        <Svg width={20} height={20} viewBox="0 0 24 24">
-          <Circle cx={12} cy={12} r={9} fill={theme.textSecondary} />
           <Path
-            d="m9 9 6 6M15 9l-6 6"
-            stroke={theme.surface}
+            d="m16 16 4.5 4.5"
+            stroke={theme.textSecondary}
             strokeWidth={2}
             strokeLinecap="round"
           />
         </Svg>
+        <ThemedText
+          numberOfLines={1}
+          secondary={!place}
+          style={[styles.text, place && styles.placeText]}>
+          {place ? place.name : t('search.placeholder')}
+        </ThemedText>
       </Pressable>
+      {place ? (
+        <Pressable
+          onPress={clearSearchedPlace}
+          accessibilityRole="button"
+          accessibilityLabel={t('search.clearPlace', { place: place.name })}
+          hitSlop={10}
+          style={styles.clear}>
+          <Svg width={20} height={20} viewBox="0 0 24 24">
+            <Circle cx={12} cy={12} r={9} fill={theme.textSecondary} />
+            <Path
+              d="m9 9 6 6M15 9l-6 6"
+              stroke={theme.surface}
+              strokeWidth={2}
+              strokeLinecap="round"
+            />
+          </Svg>
+        </Pressable>
+      ) : null}
     </GlassSurface>
   );
 }
 
 const styles = StyleSheet.create({
-  chip: {
+  bar: {
     flexDirection: 'row',
     alignItems: 'center',
-    alignSelf: 'flex-start',
-    maxWidth: '100%',
     marginHorizontal: 12,
-    marginTop: 4,
-    borderRadius: 22,
-    minHeight: 44,
+    marginTop: 8,
+    borderRadius: 24,
+    minHeight: 48,
   },
   open: {
-    flexShrink: 1,
+    flex: 1,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
-    paddingLeft: 14,
-    minHeight: 44,
+    paddingHorizontal: 14,
+    minHeight: 48,
   },
-  text: { flexShrink: 1, fontSize: 16, fontWeight: '600' },
-  clear: { paddingHorizontal: 12, minHeight: 44, justifyContent: 'center' },
+  text: { flex: 1, fontSize: 17 },
+  placeText: { fontWeight: '600' },
+  clear: { paddingHorizontal: 12, minHeight: 48, justifyContent: 'center' },
 });

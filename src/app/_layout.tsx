@@ -10,6 +10,7 @@ import { PoiDataProvider } from '@/data/DataProvider';
 import { restoreFavorites } from '@/state/favorites';
 import { restoreFilters } from '@/state/filters';
 import { restoreLanguage } from '@/state/language';
+import { restoreRecents } from '@/state/recents';
 import { initLocation } from '@/state/location';
 import { palette } from '@/theme/colors';
 import { useColorSchemeName } from '@/theme/useTheme';
@@ -42,6 +43,7 @@ export default function RootLayout() {
     void restoreFilters();
     void restoreFavorites();
     void restoreLanguage();
+    void restoreRecents();
     void initLocation();
   }, []);
 

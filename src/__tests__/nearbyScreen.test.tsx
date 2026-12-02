@@ -9,6 +9,7 @@ import i18n from '@/i18n';
 import { filterStore } from '@/state/filters';
 import { locationStore, mapCenterStore } from '@/state/location';
 import { searchedPlaceStore } from '@/state/searchedPlace';
+import { searchPanelStore } from '@/state/searchPanel';
 
 import { testPoiFile } from '../../test/fixtures';
 import { TestSafeArea } from '../../test/safeArea';
@@ -42,6 +43,7 @@ describe('Närmast list (F5, F11)', () => {
     locationStore.set({ permission: 'granted', position: { lat: 59.33, lon: 18.06 } }); // Stockholm
     mockPush.mockClear();
     searchedPlaceStore.set(null);
+    searchPanelStore.set(false);
   });
 
   it('sorts by distance from the device position with name, category, km and direction', async () => {
@@ -110,7 +112,8 @@ describe('Närmast list (F5, F11)', () => {
   it('opens the location search', async () => {
     await renderList();
     await fireEvent.press(screen.getByRole('button', { name: 'Välj ort' }));
-    expect(mockNavigate).toHaveBeenCalledWith('/search');
+    expect(mockNavigate).toHaveBeenCalledWith('/');
+    expect(searchPanelStore.get()).toBe(true);
   });
 
   it('keeps clear of side insets and stays a readable column on a wide display (iPhone Duo)', async () => {

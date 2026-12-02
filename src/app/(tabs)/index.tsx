@@ -9,9 +9,11 @@ import { LocateButton } from '@/components/map/LocateButton';
 import { MapAttribution } from '@/components/map/MapAttribution';
 import { MapSearchBar } from '@/components/map/MapSearchBar';
 import { PoiMap, type PoiMapHandle } from '@/components/map/PoiMap';
+import { SearchPanel } from '@/components/search/SearchPanel';
 import type { Poi } from '@/data/pois';
 import { useSelectedCategories, visibleCategories } from '@/state/filters';
 import { requestLocationFromUser, useLocationState } from '@/state/location';
+import { useSearchPanelOpen } from '@/state/searchPanel';
 import { MAP_PANEL_WIDTH } from '@/theme/layout';
 import { useTheme } from '@/theme/useTheme';
 
@@ -22,6 +24,7 @@ export default function MapScreen() {
   const insets = useSafeAreaInsets();
   const selected = useSelectedCategories();
   const { permission, position } = useLocationState();
+  const searching = useSearchPanelOpen();
   const mapRef = useRef<PoiMapHandle>(null);
   const [baseMapFailed, setBaseMapFailed] = useState(false);
   const [mapKey, setMapKey] = useState(0);
@@ -56,8 +59,9 @@ export default function MapScreen() {
           { paddingTop: insets.top, paddingLeft: insets.left, paddingRight: insets.right },
         ]}
         pointerEvents="box-none">
+        {/* While searching, the panel takes the search field's place. */}
+        {searching ? null : <MapSearchBar />}
         <FilterChips variant="glass" />
-        <MapSearchBar />
         {baseMapFailed && (
           <View
             style={[styles.banner, { backgroundColor: theme.surface, borderColor: theme.border }]}
@@ -100,6 +104,8 @@ export default function MapScreen() {
       <View style={[styles.bottomRight, { right: 16 + insets.right, bottom: insets.bottom + 16 }]}>
         <LocateButton onPress={onLocate} active={permission === 'granted' && position !== null} />
       </View>
+
+      {searching ? <SearchPanel onShowCategory={() => mapRef.current?.centerOnUser()} /> : null}
     </View>
   );
 }
