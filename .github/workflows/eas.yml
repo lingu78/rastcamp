@@ -14,6 +14,7 @@ on:
           - build-and-submit
           - submit-latest
           - logs
+          - screenshots-duo
         default: build
       profile:
         description: Build profile
@@ -97,6 +98,29 @@ jobs:
                 catch { console.log(l); }
               }"
           done < log-urls.txt
+
+      - name: iPhone Duo screenshots (EAS simulator build with Xcode 27.1)
+        if: inputs.action == 'screenshots-duo'
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -o pipefail
+          # Custom build: .eas/build/screenshots-duo.yml (simulator, no credentials, no submit).
+          npx eas-cli@latest build --platform ios --profile screenshots-duo --non-interactive --wait --json > builds.json
+          ID=$(node -e "console.log(JSON.parse(require('fs').readFileSync('builds.json','utf8'))[0].id)")
+          npx eas-cli@latest build:view "$ID" --json > build.json
+          URL=$(node -e "const b=require('./build.json'); console.log(b.artifacts?.buildArtifactsUrl ?? '')")
+          [ -n "$URL" ] || { echo "::error::No artifacts on build $ID – run this workflow with 'logs' and that build ID"; exit 1; }
+          mkdir -p artifacts && curl -fsSL "$URL" -o artifacts/archive && tar -xf artifacts/archive -C artifacts
+          find artifacts -name 'screenshots-duo.tar.gz' -exec tar -xzf {} -C store/screenshots \;
+          find store/screenshots/raw/ios-duo -name '*.png' | sort
+          if [ -n "$(find store/screenshots/raw/ios-duo -name '*.png' 2>/dev/null)" ]; then
+            node scripts/frame-screenshots.ts ios-duo
+          else
+            echo "::error::No screenshots in the artifact – see debug/ on the store-screenshots-ios-duo branch"
+          fi
+          scripts/push-dir.sh store/screenshots store-screenshots-ios-duo
+          [ -n "$(find store/screenshots/final/ios-duo -name '*.png' 2>/dev/null)" ]
 
       - name: eas submit (latest build)
         if: inputs.action == 'submit-latest'

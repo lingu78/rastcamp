@@ -12,6 +12,14 @@
       "ios": {
         "image": "latest"
       }
+    },
+    "screenshots-duo": {
+      "withoutCredentials": true,
+      "ios": {
+        "simulator": true,
+        "image": "latest",
+        "config": "screenshots-duo.yml"
+      }
     }
   },
   "submit": {
