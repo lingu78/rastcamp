@@ -12,7 +12,7 @@ FLOW="$ROOT/store/screenshots/flows/screenshots.yaml"
 run() { # $1 = lang code, rest = KEY=VALUE labels
   local lang="$1"; shift
   local out="$ROOT/store/screenshots/raw/$PLATFORM/$lang"
-  local args=(-e "TAB_MORE_DEVICE=More" -e "LOCATION_PERMISSION=inuse")
+  local args=(-e "LOCATION_PERMISSION=inuse")
   for kv in "$@"; do args+=(-e "$kv"); done
   # Up to three attempts: on the iOS simulator the app sometimes dies (SIGBUS/SIGSEGV)
   # after Maestro's clearState reinstall – never seen on a phone (PROGRESS, DECISIONS §17).

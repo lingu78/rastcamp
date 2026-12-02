@@ -1,14 +1,12 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { renderRouter, screen } from 'expo-router/testing-library';
+import { act, renderRouter, screen } from 'expo-router/testing-library';
 
 import { languagePreferenceStore, setLanguagePreference } from '@/state/language';
 
+const tabs = () => screen.container.queryAll((node) => node.type === 'RNSTabsScreenIOS');
+
 /** The titles of the native tabs (the system draws the tab bar from them). */
-function tabTitles(): string[] {
-  return screen.container
-    .queryAll((node) => node.type === 'RNSTabsScreenIOS')
-    .map((node) => node.props.title as string);
-}
+const tabTitles = () => tabs().map((node) => node.props.title as string);
 
 describe('tab navigation', () => {
   beforeEach(async () => {
@@ -25,5 +23,23 @@ describe('tab navigation', () => {
     setLanguagePreference('nb');
     await renderRouter('./src/app');
     expect(tabTitles()).toEqual(['Kart', 'Nærmest', 'Favoritter', 'Mer']);
+  });
+
+  it('relabels the tabs for VoiceOver too when the language changes in the app', async () => {
+    await renderRouter('./src/app');
+    await act(() => setLanguagePreference('en'));
+    expect(tabTitles()).toEqual(['Map', 'Nearby', 'Favourites', 'More']);
+    expect(tabs().map((node) => node.props.tabBarItemAccessibilityLabel)).toEqual([
+      'Map',
+      'Nearby',
+      'Favourites',
+      'More',
+    ]);
+    expect(tabs().map((node) => node.props.tabBarItemTestID)).toEqual([
+      'tab-map',
+      'tab-nearby',
+      'tab-favorites',
+      'tab-more',
+    ]);
   });
 });

@@ -321,6 +321,10 @@ borde fortsätta.
 - **Kanter:** listorna har vit bakgrund ända ut i kanten; bara innehållet hålls innanför
   sidomarginalerna (som systemets listor), så den grå randen är borta. Kartans knappar ligger
   ovanför flikraden (den nedre marginalen inkluderar den).
+- **Tillgänglighet:** flikarna har uttryckliga etiketter (`accessibilityLabel`) och test-id
+  (`tab-map` …). I iOS 26-simulatorn behöll flikraden annars etiketterna från startspråket efter
+  ett språkbyte i Mer, så VoiceOver (och Maestro) hörde engelska fast flikarna visade svenska.
+  Skärmdumpsflödet trycker på flikarna med id och rapporterar etiketten utan att avbryta.
 - **Inte gjort:** kontrollerna i kolumnen under statusfältet i högerkanten, som Apple Kartor gör
   på den yttre skärmen. Det kräver Apples nya kantanpassade layoutytor, som React Native inte
   exponerar; appen håller sig innanför den rektangulära säkra ytan.
