@@ -1,0 +1,21 @@
+{
+  "schema": 1,
+  "version": "2026-12-01",
+  "dataTimestamp": "2026-12-01T20:58:13Z",
+  "generated": "2026-12-02T15:31:11.398Z",
+  "file": "pois.json.gz",
+  "bytes": 369584,
+  "sha256": "f0b36f3fbecb19c29d3cc5fd59d499a8b5c0f1544691523bec99b04665320866",
+  "jsonSha256": "f4fe0196c9d46b911417da0891ed6b5622a20d3dc6c0bd50940d28a84575f8cc",
+  "count": 13145,
+  "counts": {
+    "caravan_site": 1578,
+    "camp_site": 3806,
+    "dump_station": 1625,
+    "water": 895,
+    "rest_area": 5052,
+    "lpg": 189
+  },
+  "attribution": "© OpenStreetMap contributors",
+  "license": "ODbL-1.0"
+}
