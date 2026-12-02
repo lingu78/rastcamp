@@ -1,23 +1,26 @@
-import { useRouter } from 'expo-router';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet } from 'react-native';
 import Svg, { Circle, Path } from 'react-native-svg';
 import { useTranslation } from 'react-i18next';
 
+import { GlassSurface } from '@/components/Glass';
 import { ThemedText } from '@/components/ThemedText';
 import { clearSearchedPlace, useSearchedPlace } from '@/state/searchedPlace';
+import { openSearchPanel } from '@/state/searchPanel';
 import { useTheme } from '@/theme/useTheme';
 
-/** "Sök ort eller plats" on the map; shows the chosen place with a clear button. */
+/**
+ * "Sök ort eller plats" as a glass field on the map, like Apple Maps; it opens the search panel.
+ * Shows the chosen place with a clear button.
+ */
 export function MapSearchBar() {
   const { t } = useTranslation();
   const theme = useTheme();
-  const router = useRouter();
   const place = useSearchedPlace();
 
   return (
-    <View style={[styles.bar, { backgroundColor: theme.surface, borderColor: theme.border }]}>
+    <GlassSurface interactive style={styles.bar}>
       <Pressable
-        onPress={() => router.push('/search')}
+        onPress={openSearchPanel}
         accessibilityRole="search"
         accessibilityLabel={
           place ? `${t('search.placeholder')}: ${place.name}` : t('search.placeholder')
@@ -64,7 +67,7 @@ export function MapSearchBar() {
           </Svg>
         </Pressable>
       ) : null}
-    </View>
+    </GlassSurface>
   );
 }
 
@@ -75,13 +78,7 @@ const styles = StyleSheet.create({
     marginHorizontal: 12,
     marginTop: 8,
     borderRadius: 24,
-    borderWidth: StyleSheet.hairlineWidth,
-    minHeight: 46,
-    shadowColor: '#000',
-    shadowOpacity: 0.15,
-    shadowRadius: 4,
-    shadowOffset: { width: 0, height: 1 },
-    elevation: 3,
+    minHeight: 48,
   },
   open: {
     flex: 1,
@@ -89,9 +86,9 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 8,
     paddingHorizontal: 14,
-    minHeight: 46,
+    minHeight: 48,
   },
-  text: { flex: 1, fontSize: 16 },
+  text: { flex: 1, fontSize: 17 },
   placeText: { fontWeight: '600' },
-  clear: { paddingHorizontal: 12, minHeight: 46, justifyContent: 'center' },
+  clear: { paddingHorizontal: 12, minHeight: 48, justifyContent: 'center' },
 });

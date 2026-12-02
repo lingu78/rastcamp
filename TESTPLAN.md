@@ -24,6 +24,7 @@ telefonmodell, OS-version och appversion (Mer → Appversion) om något inte st�
 - [ ] Välj ett filter, stäng appen helt (svep bort den) och starta igen → filtret är kvar.
 - [ ] Panorera bort och tryck på knappen "centrera på mig" (nere till höger) → kartan flyttar tillbaka.
 - [ ] Tryck på en markör → detaljvyn öppnas som ett blad nerifrån.
+- [ ] iOS 26 eller senare: flikraden, filterknapparna, "centrera på mig" och platsbladet är Liquid Glass (genomskinliga, kartan syns igenom). Flikraden krymper när du rullar en lista. Inget klipps av vid statusfältet eller skärmkanten.
 
 ## 3. Närmast och sök (F5, F11)
 
@@ -34,7 +35,10 @@ telefonmodell, OS-version och appversion (Mer → Appversion) om något inte st�
 
 ## 3b. Sök ort eller plats
 
-- [ ] Kartan: tryck på **Sök ort eller plats** → sök "are" → **Åre** (Ort · Sverige) visas överst. Tryck på den → kartan flyttar sig till Åre och en mörk ringmarkör visas.
+- [ ] Tryck på **Sök ort eller plats** överst på kartan → ett glaskort öppnas över kartan (till vänster på en bred skärm, kartan syns bredvid) med tangentbordet uppe, och flikraden försvinner. Utan sökord visas **Hitta i närheten** med kategorierna.
+- [ ] Sök "are" → **Åre** (Ort · Sverige) visas överst. Tryck på den → kortet stängs, kartan flyttar sig till Åre och en mörk ringmarkör visas; i sökfältet står "Åre" med ett kryss som tar bort valet.
+- [ ] Öppna sökningen igen → Åre ligger under **Senaste**. **Rensa** tömmer listan.
+- [ ] **Hitta i närheten** → **Tömning** → kortet stängs och kartan visar bara tömningsstationer runt dig.
 - [ ] **Närmast** visar nu "Avstånd från Åre" och sorterar efter avstånd därifrån. **Rensa** → tillbaka till din position.
 - [ ] Sök "helsingfors" → **Helsinki (Helsingfors)** hittas. Sök en by → den visas som "Ort · nära <stad> · <land>".
 - [ ] Sök på namnet på en camping → den syns under "Platser i appen"; tryck → detaljvyn öppnas och kartan flyttar sig dit.

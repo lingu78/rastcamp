@@ -7,9 +7,15 @@ import { CATEGORY_COLORS, CATEGORY_GLYPH_COLORS_DARK } from '@/theme/categories'
 import { useColorSchemeName, useTheme } from '@/theme/useTheme';
 
 import { CategoryIcon } from './CategoryIcon';
+import { GlassSurface } from './Glass';
+
+type Props = {
+  /** `glass`: floating over the map (Liquid Glass on iOS 26+). `solid`: in a list. */
+  variant?: 'solid' | 'glass';
+};
 
 /** Multi-select category chips (spec F3). No selection = everything is shown. */
-export function FilterChips() {
+export function FilterChips({ variant = 'solid' }: Props) {
   const { t } = useTranslation();
   const theme = useTheme();
   const scheme = useColorSchemeName();
@@ -24,22 +30,8 @@ export function FilterChips() {
     category?: Category,
   ) => {
     const activeColor = category ? CATEGORY_COLORS[category] : theme.primary;
-    return (
-      <Pressable
-        key={key}
-        onPress={onPress}
-        accessibilityRole="button"
-        accessibilityState={{ selected: active }}
-        accessibilityLabel={label}
-        hitSlop={4}
-        style={({ pressed }) => [
-          styles.chip,
-          {
-            backgroundColor: active ? activeColor : theme.surface,
-            borderColor: active ? activeColor : theme.border,
-            opacity: pressed ? 0.8 : 1,
-          },
-        ]}>
+    const content = (
+      <>
         {category && (
           <CategoryIcon
             category={category}
@@ -61,6 +53,44 @@ export function FilterChips() {
           ]}>
           {label}
         </Text>
+      </>
+    );
+    const a11y = {
+      accessibilityRole: 'button' as const,
+      accessibilityState: { selected: active },
+      accessibilityLabel: label,
+    };
+    if (variant === 'glass') {
+      // Glass chips: tinted with the category colour when selected, like a selected glass button.
+      return (
+        <Pressable
+          key={key}
+          onPress={onPress}
+          {...a11y}
+          hitSlop={4}
+          style={({ pressed }) => ({ opacity: pressed ? 0.85 : 1 })}>
+          <GlassSurface interactive tint={active ? activeColor : undefined} style={styles.chip}>
+            {content}
+          </GlassSurface>
+        </Pressable>
+      );
+    }
+    return (
+      <Pressable
+        key={key}
+        onPress={onPress}
+        {...a11y}
+        hitSlop={4}
+        style={({ pressed }) => [
+          styles.chip,
+          styles.solidChip,
+          {
+            backgroundColor: active ? activeColor : theme.surface,
+            borderColor: active ? activeColor : theme.border,
+            opacity: pressed ? 0.8 : 1,
+          },
+        ]}>
+        {content}
       </Pressable>
     );
   };
@@ -97,6 +127,8 @@ const styles = StyleSheet.create({
     paddingHorizontal: 14,
     paddingVertical: 8,
     borderRadius: 20,
+  },
+  solidChip: {
     borderWidth: 1,
     elevation: 2,
     shadowColor: '#000',

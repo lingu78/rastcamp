@@ -28,7 +28,7 @@ RASKT TIL SVARET
 • Trykk på et sted for avgift, åpningstider, strøm, dusj, toalett, vann, tømming, hunder og kontaktinformasjon – når informasjonen finnes.
 • «Naviger dit» åpner Apple Kart, Google Maps eller Waze med veibeskrivelsen klar – bare å trykke Kjør.
 • Lagre favoritter for turen.
-• Søk etter et sted, en øy eller en nasjonalpark og se hva som finnes i nærheten – eller søk på navnet på en plass.
+• Søk etter et sted, en øy eller en nasjonalpark rett i søkefeltet på kartet og se hva som finnes i nærheten – eller søk på navnet på en plass. Under «Finn i nærheten» viser ett trykk for eksempel all tømming rundt deg, og de siste søkene dine blir liggende.
 
 GRATIS, UTEN KONTO OG UTEN REKLAME
 Ingen konto, ingen innlogging, ingen annonser, ingen kjøp i appen. Rastcamp samler ikke inn noen data om deg. Posisjonen din brukes bare på telefonen for å regne ut avstander.
@@ -36,7 +36,7 @@ Ingen konto, ingen innlogging, ingen annonser, ingen kjøp i appen. Rastcamp sam
 ALLTID FERSKE DATA
 Stedene kommer fra OpenStreetMap og oppdateres hver måned. Appen henter nye data automatisk når du har nett. Ser du noe som er feil? Trykk «Rapporter feil», så kan du rette det direkte i OpenStreetMap – og hjelpe alle andre bobilreisende.
 
-Norsk, svensk og engelsk. Mørk modus.
+Følger den nye iOS-designen med Liquid Glass. Norsk, svensk og engelsk. Mørk modus.
 
 Stedsdata © OpenStreetMap contributors, tilgjengelig under Open Database License (ODbL). Kart © OpenMapTiles, OpenFreeMap.
 

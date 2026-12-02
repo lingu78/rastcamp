@@ -10,12 +10,14 @@ import type { Poi } from '@/data/pois';
 import { favoriteToPoi, useFavorites } from '@/state/favorites';
 import { useReferencePoint } from '@/state/location';
 import { readableColumn, useSideInsets } from '@/theme/layout';
+import { useTheme } from '@/theme/useTheme';
 import { haversine } from '@/utils/geo';
 
 /** Favourites (spec F8), nearest first. Uses fresh data when the POI still exists. */
 export default function FavoritesScreen() {
   const { t } = useTranslation();
   const router = useRouter();
+  const theme = useTheme();
   const sideInsets = useSideInsets();
   const favorites = useFavorites();
   const { byKey } = usePoiData();
@@ -39,10 +41,12 @@ export default function FavoritesScreen() {
     return <EmptyState title={t('favorites.empty')} hint={t('favorites.emptyHint')} />;
   }
   return (
-    <View style={[styles.flex, sideInsets]}>
+    <View style={styles.flex}>
       <FlatList
         data={rows}
-        contentContainerStyle={readableColumn}
+        contentInsetAdjustmentBehavior="automatic"
+        style={{ backgroundColor: theme.surface }}
+        contentContainerStyle={[readableColumn, sideInsets]}
         accessibilityLabel={t('favorites.listA11y')}
         keyExtractor={(poi) => poi.key}
         renderItem={({ item }) => <PoiRow poi={item} from={reference} onPress={openPoi} />}

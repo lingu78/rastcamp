@@ -30,6 +30,13 @@ export function toggleCategory(category: Category): void {
   });
 }
 
+/** Only this category ("Hitta i närheten" in the search). */
+export function showOnlyCategory(category: Category): void {
+  const next = [category];
+  filterStore.set(next);
+  void saveJson(STORAGE_KEY, next);
+}
+
 export function clearFilters(): void {
   filterStore.set([]);
   void saveJson(STORAGE_KEY, []);

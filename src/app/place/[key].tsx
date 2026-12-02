@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 
 import { CategoryIcon } from '@/components/CategoryIcon';
 import { EmptyState } from '@/components/EmptyState';
+import { GlassSurface, liquidGlass } from '@/components/Glass';
 import { ThemedText } from '@/components/ThemedText';
 import { usePoiData } from '@/data/DataProvider';
 import { detailFields, type Field } from '@/data/fields';
@@ -26,7 +27,10 @@ const ICONS = {
   close: 'M6 6l12 12M18 6 6 18',
 };
 
-/** Place detail as a bottom sheet (spec F6). */
+/**
+ * Place detail as a bottom sheet over the map (spec F6), like a place card in Apple Maps. On
+ * iOS 26 and later the system draws the sheet in Liquid Glass, so the content is transparent.
+ */
 export default function PlaceScreen() {
   const { key } = useLocalSearchParams<{ key: string }>();
   const { byKey } = usePoiData();
@@ -139,7 +143,7 @@ export default function PlaceScreen() {
 
   return (
     <ScrollView
-      style={{ backgroundColor: theme.surface }}
+      style={{ backgroundColor: liquidGlass() ? 'transparent' : theme.surface }}
       contentContainerStyle={[styles.content, readableColumn]}>
       <View style={styles.header}>
         <CategoryIcon category={poi.cat} size={48} />
@@ -155,11 +159,12 @@ export default function PlaceScreen() {
           onPress={() => router.back()}
           accessibilityRole="button"
           accessibilityLabel={t('common.close')}
-          hitSlop={12}
-          style={[styles.close, { backgroundColor: theme.surfaceAlt }]}>
-          <Svg width={18} height={18} viewBox="0 0 24 24">
-            <Path d={ICONS.close} stroke={theme.text} strokeWidth={2.4} strokeLinecap="round" />
-          </Svg>
+          hitSlop={12}>
+          <GlassSurface interactive style={styles.close}>
+            <Svg width={18} height={18} viewBox="0 0 24 24">
+              <Path d={ICONS.close} stroke={theme.text} strokeWidth={2.4} strokeLinecap="round" />
+            </Svg>
+          </GlassSurface>
         </Pressable>
       </View>
 
@@ -217,9 +222,9 @@ const styles = StyleSheet.create({
   header: { flexDirection: 'row', alignItems: 'flex-start', gap: 14 },
   headerText: { flex: 1, gap: 4 },
   close: {
-    width: 36,
-    height: 36,
-    borderRadius: 18,
+    width: 40,
+    height: 40,
+    borderRadius: 20,
     alignItems: 'center',
     justifyContent: 'center',
   },

@@ -2,11 +2,18 @@ name: Data
 
 # Builds pois.json.gz for SE/NO/FI/DK from Geofabrik (spec §5.3–5.4).
 # - Monthly (and manually) on main: build + publish to GitHub Pages (gh-pages branch).
+# - Manually with "site_only": publish just the pages in site/ (privacy policy, support),
+#   keeping the published data – no Geofabrik download.
 # - On pushes that touch the pipeline: build only (artifact), to validate changes on real data.
 on:
   schedule:
     - cron: '23 4 3 * *' # 04:23 UTC on the 3rd of every month
   workflow_dispatch:
+    inputs:
+      site_only:
+        description: Publish only the pages in site/ (keep the current data)
+        type: boolean
+        default: false
   push:
     paths:
       - 'data-pipeline/**'
@@ -22,8 +29,10 @@ concurrency:
 jobs:
   build:
     name: Build POI data
+    if: ${{ !inputs.site_only }}
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    # Geofabrik can be slow (2026-12-02: 39 min for Sweden alone), so a full build needs room.
+    timeout-minutes: 150
     permissions:
       contents: write # data-preview branch
     steps:
@@ -95,7 +104,9 @@ jobs:
   publish:
     name: Publish to GitHub Pages
     needs: build
-    if: github.ref == 'refs/heads/main' && github.event_name != 'push'
+    if: >-
+      ${{ always() && github.ref == 'refs/heads/main' && github.event_name != 'push' &&
+      (needs.build.result == 'success' || (inputs.site_only && needs.build.result == 'skipped')) }}
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -107,6 +118,7 @@ jobs:
           node-version-file: .nvmrc
 
       - uses: actions/download-artifact@v8
+        if: ${{ !inputs.site_only }}
         with:
           name: pois-data
           path: data-pipeline/out

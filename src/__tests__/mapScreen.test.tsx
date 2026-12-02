@@ -8,14 +8,16 @@ import i18n from '@/i18n';
 import { filterStore } from '@/state/filters';
 import { locationStore } from '@/state/location';
 import { requestCamera, searchedPlaceStore } from '@/state/searchedPlace';
+import { searchPanelStore } from '@/state/searchPanel';
 
 import { cameraCalls } from '../../test/maplibreMock';
 import { testPoiFile } from '../../test/fixtures';
 import { TestSafeArea } from '../../test/safeArea';
 
 const mockPush = jest.fn();
+const mockNavigate = jest.fn();
 jest.mock('expo-router', () => ({
-  useRouter: () => ({ push: mockPush, navigate: jest.fn() }),
+  useRouter: () => ({ push: mockPush, navigate: mockNavigate }),
 }));
 
 async function renderMap(insets?: Partial<EdgeInsets>) {
@@ -36,7 +38,9 @@ describe('map screen (F1–F4)', () => {
     filterStore.set([]);
     locationStore.set({ permission: 'undetermined', position: null });
     searchedPlaceStore.set(null);
+    searchPanelStore.set(false);
     mockPush.mockClear();
+    mockNavigate.mockClear();
     await i18n.changeLanguage('sv');
   });
 
@@ -84,10 +88,17 @@ describe('map screen (F1–F4)', () => {
     expect(screen.getByTestId('user-location-dot')).toBeOnTheScreen();
   });
 
-  it('opens the location search from the search bar', async () => {
+  it('opens the search panel over the map from the search field, without the tab bar', async () => {
     await renderMap();
+    expect(screen.queryByText('Hitta i närheten')).toBeNull();
     await fireEvent.press(screen.getByRole('search', { name: 'Sök ort eller plats' }));
-    expect(mockPush).toHaveBeenCalledWith('/search');
+    expect(searchPanelStore.get()).toBe(true);
+    // The field on the map gives way to the panel's text field.
+    expect(screen.queryByRole('search')).toBeNull();
+    expect(screen.getByLabelText('Sök ort eller plats')).toBeOnTheScreen();
+    expect(screen.getByText('Hitta i närheten')).toBeOnTheScreen();
+    await fireEvent.press(screen.getByRole('button', { name: 'Stäng' }));
+    expect(searchPanelStore.get()).toBe(false);
   });
 
   it('shows the chosen place with a marker and lets you clear it', async () => {

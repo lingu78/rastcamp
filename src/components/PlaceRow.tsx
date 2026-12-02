@@ -11,16 +11,27 @@ import { formatDistance, haversine } from '@/utils/geo';
 
 import { ThemedText } from './ThemedText';
 
+/** What a row needs of a place: a search hit or a recently chosen place. */
+export type PlaceLike = Pick<Place, 'name' | 'type' | 'lat' | 'lon' | 'country' | 'near'>;
+
 type Props = {
-  place: Place;
+  place: PlaceLike;
   matchedAlias: string | null;
   /** Device position, for the distance on the right; omitted without a fix. */
   from: LatLon | null;
-  onPress: (place: Place) => void;
+  onPress: (place: PlaceLike) => void;
+  /** No background of its own (rows on the glass search panel). */
+  plain?: boolean;
 };
 
 /** A town, district, island or national park in the location search. */
-export const PlaceRow = memo(function PlaceRow({ place, matchedAlias, from, onPress }: Props) {
+export const PlaceRow = memo(function PlaceRow({
+  place,
+  matchedAlias,
+  from,
+  onPress,
+  plain = false,
+}: Props) {
   const { t, i18n } = useTranslation();
   const theme = useTheme();
   const language = i18n.language as AppLanguage;
@@ -45,7 +56,10 @@ export const PlaceRow = memo(function PlaceRow({ place, matchedAlias, from, onPr
       })}
       style={({ pressed }) => [
         styles.row,
-        { backgroundColor: pressed ? theme.surfaceAlt : theme.surface, borderColor: theme.border },
+        {
+          backgroundColor: pressed ? theme.surfaceAlt : plain ? 'transparent' : theme.surface,
+          borderColor: theme.border,
+        },
       ]}>
       <View style={[styles.icon, { backgroundColor: theme.surfaceAlt }]}>
         <Svg width={22} height={22} viewBox="0 0 24 24" accessible={false}>

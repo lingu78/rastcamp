@@ -41,8 +41,8 @@ if [ -d "$ROOT/site" ]; then
     escaped="$(printf '%s' "$CONTACT_EMAIL" | sed -e 's/[|&\\]/\\&/g')"
     find "$SITE" -name '*.html' -exec sed -i "s|{{CONTACT_EMAIL}}|${escaped}|g" {} +
   elif grep -rq '{{CONTACT_EMAIL}}' "$SITE"; then
-    echo "::warning::CONTACT_EMAIL is not set – privacy policy not published"
-    rm -rf "$SITE/privacy"
+    echo "::warning::CONTACT_EMAIL is not set – privacy policy and support page not published"
+    rm -rf "$SITE/privacy" "$SITE/support"
   fi
 fi
 
