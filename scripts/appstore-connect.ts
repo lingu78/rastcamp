@@ -468,6 +468,23 @@ async function main() {
   });
 
   if (args.probe) {
+    // Apple's own specs for the product page header and search results assets.
+    await attempt('Asset library reference data', async () => {
+      const ref = await api(
+        'GET',
+        '/v1/appAssetLibraryRefData?filter[placementTypes]=PRODUCT_PAGE_HEADER_ASSET,APP_STORE_SEARCH_RESULTS_ASSET',
+      );
+      console.log('\nAsset library reference data (header, search results):');
+      console.log(JSON.stringify(ref?.data, null, 1));
+      const library = await api('GET', `/v1/apps/${appId}/assetLibrary`);
+      console.log(`Asset library: ${library?.data?.id}`);
+      const placements = await get(
+        `/v1/appStoreVersionLocalizations/${localizationFor.get('sv')?.id}/placements?limit=50`,
+      );
+      console.log(
+        `Placements on sv: ${placements.map((x) => `${x.attributes?.placementType}/${x.attributes?.placementGroup} (${x.attributes?.state})`).join(', ') || '–'}`,
+      );
+    });
     console.log('\nScreenshots in App Store Connect, per language and display type:');
     let hasDuo = false;
     for (const [locale, loc] of localizationFor) {
