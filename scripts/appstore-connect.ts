@@ -18,6 +18,7 @@
  *   … --dry-run          read only; print what would change
  *   … --no-screenshots   texts only
  *   … --probe            list the screenshots there; try display type names for iPhone Duo
+ *   … --creative         product page header and search results images (store/art/, iOS 27)
  *
  * Optional: ASC_COPYRIGHT (e.g. "2026 Jane Doe").
  */
@@ -61,6 +62,8 @@ const { values: args } = parseArgs({
     probe: { type: 'boolean', default: false },
     // Upload store/screenshots/final/ios-duo/ with this display type (found by --probe).
     'duo-type': { type: 'string' },
+    // Product page header and search results images (store/art/, iOS 27 creative assets).
+    creative: { type: 'boolean', default: false },
   },
 });
 const DRY = args['dry-run'];
@@ -308,6 +311,97 @@ async function uploadScreenshots(
   console.log(`  ${locale}: uploaded; Apple is still processing`);
 }
 
+// --- Creative assets (iOS 27 product page header and search results) -----------------------
+
+/**
+ * Uploads an image to the app's Asset Library, or reuses the one uploaded earlier from the same
+ * file (the reference name carries a hash of the file). Returns the image id.
+ */
+async function libraryImage(libraryId: string, file: string, name: string): Promise<string> {
+  const bytes = await readFile(file);
+  const hash = createHash('md5').update(bytes).digest('hex').slice(0, 10);
+  const referenceName = `${name}-${hash}`;
+  const existing = (await get(`/v1/appAssetLibraries/${libraryId}/images?limit=200`)).find(
+    (i) =>
+      i.attributes?.referenceName === referenceName &&
+      !['FAILED', 'ARCHIVED'].includes(i.attributes?.state),
+  );
+  if (existing) {
+    console.log(`  ${referenceName}: already in the library (${existing.attributes?.state})`);
+    return existing.id;
+  }
+  const fileName = file.split('/').pop()!;
+  const created = await api('POST', '/v1/appAssetLibraryImages', {
+    data: {
+      type: 'appAssetLibraryImages',
+      attributes: { category: 'CREATIVE_ASSETS', fileName, fileSize: bytes.length, referenceName },
+      relationships: { assetLibrary: { data: { type: 'appAssetLibraries', id: libraryId } } },
+    },
+  });
+  if (DRY) return 'dry-run';
+  const image = created.data as Resource;
+  for (const op of image.attributes?.uploadOperations ?? []) {
+    const headers = Object.fromEntries(
+      (op.requestHeaders ?? []).map((h: { name: string; value: string }) => [h.name, h.value]),
+    );
+    const res = await fetch(op.url, {
+      method: op.method,
+      headers,
+      body: bytes.subarray(op.offset, op.offset + op.length),
+    });
+    if (!res.ok) throw new Error(`upload of ${fileName} → ${res.status}`);
+  }
+  await api('PATCH', `/v1/appAssetLibraryImages/${image.id}`, {
+    data: { type: 'appAssetLibraryImages', id: image.id, attributes: { uploaded: true } },
+  });
+  for (let i = 0; i < 60; i++) {
+    const [current] = await get(`/v1/appAssetLibraryImages/${image.id}`);
+    const state = current?.attributes?.state as string | undefined;
+    if (state === 'FAILED') {
+      throw new Error(
+        `Apple rejected ${fileName}: ${JSON.stringify(current?.attributes?.stateDetails)}`,
+      );
+    }
+    if (state && !['AWAITING_UPLOAD', 'UPLOAD_COMPLETE'].includes(state)) {
+      console.log(`  ${referenceName}: uploaded (${state})`);
+      return image.id;
+    }
+    await new Promise((r) => setTimeout(r, 5000));
+  }
+  console.log(`  ${referenceName}: uploaded; Apple is still processing`);
+  return image.id;
+}
+
+/** Puts an image in one placement of a language, replacing what is there. */
+async function place(
+  imageId: string,
+  placementType: string,
+  localization: Resource,
+  locale: string,
+) {
+  if (localization.id === 'dry-run' || imageId === 'dry-run') {
+    console.log(`  ${locale}: would set ${placementType}`);
+    return;
+  }
+  const current = await get(
+    `/v1/appStoreVersionLocalizations/${localization.id}/placements?filter[placementType]=${placementType}&limit=50`,
+  );
+  for (const old of current) await api('DELETE', `/v1/appAssetLibraryPlacements/${old.id}`);
+  await api('POST', '/v1/appAssetLibraryPlacements', {
+    data: {
+      type: 'appAssetLibraryPlacements',
+      attributes: { placementType, placementGroup: 'DEFAULT_PROFILE' },
+      relationships: {
+        image: { data: { type: 'appAssetLibraryImages', id: imageId } },
+        appStoreVersionLocalization: {
+          data: { type: 'appStoreVersionLocalizations', id: localization.id },
+        },
+      },
+    },
+  });
+  console.log(`  ${locale}: ${placementType} set`);
+}
+
 // --- Main -----------------------------------------------------------------------------------
 
 async function main() {
@@ -527,6 +621,34 @@ async function main() {
       }
     }
     return;
+  }
+
+  if (args.creative) {
+    console.log('\nProduct page header and search results images (store/art/)');
+    await attempt('Creative assets', async () => {
+      const library = await api('GET', `/v1/apps/${appId}/assetLibrary`);
+      const libraryId = library?.data?.id as string;
+      if (!libraryId) throw new Error('no Asset Library for the app');
+      const header = await libraryImage(
+        libraryId,
+        join(ROOT, 'store/art/header.png'),
+        'rastcamp-header',
+      );
+      const search: Record<string, string> = {};
+      for (const lang of ['sv', 'nb', 'en'] as const) {
+        search[lang] = await libraryImage(
+          libraryId,
+          join(ROOT, 'store/art', `search-${lang}.png`),
+          `rastcamp-search-${lang}`,
+        );
+      }
+      for (const [locale, t] of texts) {
+        const localization = localizationFor.get(locale);
+        if (!localization) continue;
+        await place(header, 'PRODUCT_PAGE_HEADER_ASSET', localization, locale);
+        await place(search[t.lang]!, 'APP_STORE_SEARCH_RESULTS_ASSET', localization, locale);
+      }
+    });
   }
 
   const duoType = args['duo-type']?.trim();

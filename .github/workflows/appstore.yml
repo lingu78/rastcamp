@@ -16,6 +16,10 @@ on:
         description: Upload the screenshots too (replaces the ones there)
         type: boolean
         default: true
+      creative:
+        description: Product page header and search results images (store/art/)
+        type: boolean
+        default: true
       probe:
         description: Only list the screenshots there (and look for an iPhone Duo display type)
         type: boolean
@@ -58,5 +62,6 @@ jobs:
           node scripts/appstore-connect.ts
           ${{ inputs.dry_run && '--dry-run' || '' }}
           ${{ !inputs.screenshots && '--no-screenshots' || '' }}
+          ${{ inputs.creative && '--creative' || '' }}
           ${{ inputs.probe && '--probe' || '' }}
           ${{ inputs.duo_type && format('--duo-type={0}', inputs.duo_type) || '' }}

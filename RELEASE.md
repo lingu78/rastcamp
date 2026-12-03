@@ -120,6 +120,8 @@ och det senaste bygget är färdigbehandlat under TestFlight.
 - skärmdumpar för iPhone 6,9" (`store/screenshots/final/ios/<språk>/`) och iPhone Duo
   (`store/screenshots/final/ios-duo/<språk>/`, skärmtypen `APP_IPHONE_DUO`), i ordning `01`–`06`;
   Duo-bilderna ger märket "optimerad för iPhone Duo" och krävs för alla inskick från april 2027
+- bilderna för produktsidans header och sökresultaten (iOS 27, `store/art/`, skapas med
+  `npm run store:art`): headern är samma för alla språk, sökbilden finns per språk
 
 Kör gärna först med _dry_run_ för att se vad som ändras. Loggen avslutas med det som återstår.
 
@@ -146,6 +148,7 @@ Kör gärna först med _dry_run_ för att se vad som ändras. Loggen avslutas me
 | Åldersgräns, kategorier | `store/age-rating.md`                     |
 | App Review              | `store/apple-review-notes.md`             |
 | Support, integritet     | `site/support/`, `site/privacy/`          |
+| Header, sökresultat     | `store/art/`                              |
 | TestFlight              | `store/testing/testflight.md`             |
 
 ## Byggkommandon (för referens)

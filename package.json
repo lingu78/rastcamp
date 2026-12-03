@@ -19,6 +19,7 @@
     "data:update": "node scripts/update-bundled-data.ts",
     "icons:map": "node scripts/generate-map-icons.ts",
     "licenses": "node scripts/generate-licenses.ts",
+    "store:art": "node scripts/generate-store-art.ts",
     "icons:app": "node scripts/generate-app-icons.ts",
     "screenshots:frame": "node scripts/frame-screenshots.ts"
   },
