@@ -328,3 +328,24 @@ borde fortsätta.
 - **Inte gjort:** kontrollerna i kolumnen under statusfältet i högerkanten, som Apple Kartor gör
   på den yttre skärmen. Det kräver Apples nya kantanpassade layoutytor, som React Native inte
   exponerar; appen håller sig innanför den rektangulära säkra ytan.
+
+## 22. App Store Connect fylls i från repot (2026-12-02)
+
+Linus bad om att texterna och bilderna skulle läggas in i App Store Connect, inte skrivas in för
+hand. Nyckeln som EAS skapade för uppladdning ligger hos Expo och kan inte användas för annat, så
+en egen API-nyckel (App Manager) ligger som GitHub-hemligheter (`ASC_KEY_ID`, `ASC_ISSUER_ID`,
+`ASC_KEY_P8`; RELEASE steg 5.1). Arbetsflödet _App Store Connect_ kör
+`scripts/appstore-connect.ts`, som går direkt mot App Store Connect API (fältnamn och skärmtyper
+ur Apples OpenAPI-specifikation 4.6.1, 19 nov 2026) utan fastlane – inga nya beroenden.
+
+- **Källa:** `store/listing/<språk>.md` (tabellens fyra rader + beskrivningen), `store/apple-review-notes.md`
+  (texten efter `---`, ihopfogade rader), `store/age-rating.md`, `app.json` (version),
+  `eas.json` (appens id), `store/screenshots/final/ios/`. Svenska → `sv`, norska → `no`, engelska →
+  `en-GB` och `en-US`.
+- **Skrivs över varje körning**, så repot är sanningen; skärmdumparna i 6,9"-facket
+  (`APP_IPHONE_67`, "iPhone with Dynamic Island (large display)") ersätts i filordning och
+  skriptet väntar på Apples behandling och rapporterar avvisade bilder.
+- **Inte via API:t** (finns inte i specifikationen): App Privacy, pris och tillgänglighet,
+  kontaktuppgifter för granskningen, iPhone Duo-bilder (ingen `ScreenshotDisplayType` för Duo än)
+  och själva inskicket. Inskicket ska ändå vara Linus knapptryck.
+- `--dry-run` läser bara och visar vad som skulle ändras.
