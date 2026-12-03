@@ -163,7 +163,7 @@ Definition of done: _iOS-bygge i TestFlight._ (Android-bygge i Internal testing 
 - [x] iPhone Duo-bilder (6 per språk, 1398×2034, yttre skärmen) tagna i iPhone Duo-simulatorn (iOS 27.1) på EAS, eftersom GitHubs macOS-maskiner saknar Xcode 27.1: _Actions → EAS → screenshots-duo_. iOS 27 lägger flikraden lodrätt i högerkanten på den yttre skärmen; appen håller sig innanför
 - [ ] iPhone Duo-bilder från den inre skärmen (2007×2853): simulatorn startar ihopfälld; kräver att den kan fällas upp från kommandoraden
 - [x] Arbetsflödet _App Store Connect_ (`scripts/appstore-connect.ts`) fyller i texter, kategorier, åldersgräns, version, granskningsanteckningar, bygge och 6,9"-bilderna från repot (DECISIONS §22)
-- [ ] 🔑 API-nyckel för App Store Connect som GitHub-hemligheter (RELEASE steg 5.1), sedan kör Claude Code arbetsflödet
+- [x] API-nyckel för App Store Connect som GitHub-hemligheter (RELEASE steg 5.1); arbetsflödet kört 2026-12-03: texter på svenska, norska, engelska (UK, USA), kategorier, åldersgräns, version 1.0.0 med build 11, granskningsanteckningar och 24 bilder (6,9") ifyllda i App Store Connect
 - [ ] 🔑 Inskick: App Privacy, pris, Duo-bilder, kontaktuppgifter och Submit i App Store Connect (RELEASE steg 5.3)
 - [ ] Integritetspolicyn (senaste sökval sparas lokalt) och supportsidan publiceras från `main`: efter sammanslagning, _Actions → Data → Run workflow_ på `main` med _site_only_ (bara sidorna, utan nytt databygge)
 - [x] Dataflödet: tidsgräns 150 min för bygget (Geofabrik var långsamt 2026-12-02: körningen på `main` avbröts efter 60 min) och valet _site_only_
