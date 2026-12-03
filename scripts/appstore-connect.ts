@@ -32,6 +32,17 @@ const SUPPORT_URL = 'https://lingu78.github.io/rastcamp/support/';
 const MARKETING_URL = 'https://lingu78.github.io/rastcamp/';
 const PRIVACY_URL = 'https://lingu78.github.io/rastcamp/privacy/';
 const DISPLAY_TYPE = 'APP_IPHONE_67'; // "iPhone with Dynamic Island (large display)": 1320×2868
+/** Guesses for iPhone Duo (not in the API spec 4.6.1): by name and by display size (7.6", 5.4"). */
+const DUO_CANDIDATES = [
+  'APP_IPHONE_DUO',
+  'APP_IPHONE_DUO_INNER',
+  'APP_IPHONE_DUO_OUTER',
+  'APP_IPHONE_76',
+  'APP_IPHONE_54',
+  'APP_IPHONE_FOLD',
+  'APP_IPHONE_FOLDABLE',
+  'APP_IPHONE_69',
+];
 const EDITABLE = new Set([
   'PREPARE_FOR_SUBMISSION',
   'DEVELOPER_REJECTED',
@@ -43,6 +54,10 @@ const { values: args } = parseArgs({
   options: {
     'dry-run': { type: 'boolean', default: false },
     'no-screenshots': { type: 'boolean', default: false },
+    // List the screenshot sets per language and try display type names for iPhone Duo.
+    probe: { type: 'boolean', default: false },
+    // Upload store/screenshots/final/ios-duo/ with this display type (found by --probe).
+    'duo-type': { type: 'string' },
   },
 });
 const DRY = args['dry-run'];
@@ -196,16 +211,21 @@ const AGE_RATING = {
 
 // --- Screenshots ----------------------------------------------------------------------------
 
-async function uploadScreenshots(localization: Resource, locale: string, dir: string) {
+async function uploadScreenshots(
+  localization: Resource,
+  locale: string,
+  dir: string,
+  displayType: string = DISPLAY_TYPE,
+) {
   const files = (await readdir(dir)).filter((f) => f.endsWith('.png')).sort();
   if (files.length === 0) throw new Error(`no screenshots in ${dir}`);
   const sets = await get(`/v1/appStoreVersionLocalizations/${localization.id}/appScreenshotSets`);
-  let set = sets.find((s) => s.attributes?.screenshotDisplayType === DISPLAY_TYPE);
+  let set = sets.find((s) => s.attributes?.screenshotDisplayType === displayType);
   if (!set) {
     const r = await api('POST', '/v1/appScreenshotSets', {
       data: {
         type: 'appScreenshotSets',
-        attributes: { screenshotDisplayType: DISPLAY_TYPE },
+        attributes: { screenshotDisplayType: displayType },
         relationships: {
           appStoreVersionLocalization: {
             data: { type: 'appStoreVersionLocalizations', id: localization.id },
@@ -428,6 +448,60 @@ async function main() {
     });
     console.log(`  build: ${versionString} (${build.attributes?.version})`);
   });
+
+  if (args.probe) {
+    console.log('\nScreenshot sets per language (display types App Store Connect has):');
+    for (const [locale, loc] of localizationFor) {
+      if (loc.id === 'dry-run') continue;
+      const sets = await get(`/v1/appStoreVersionLocalizations/${loc.id}/appScreenshotSets`);
+      console.log(
+        `  ${locale}: ${sets.map((x) => x.attributes?.screenshotDisplayType).join(', ') || '–'}`,
+      );
+    }
+    const sv = localizationFor.get('sv');
+    if (sv && sv.id !== 'dry-run') {
+      console.log(
+        '\nTrying display type names for iPhone Duo (an empty test set is removed again):',
+      );
+      for (const type of DUO_CANDIDATES) {
+        try {
+          const r = await api('POST', '/v1/appScreenshotSets', {
+            data: {
+              type: 'appScreenshotSets',
+              attributes: { screenshotDisplayType: type },
+              relationships: {
+                appStoreVersionLocalization: {
+                  data: { type: 'appStoreVersionLocalizations', id: sv.id },
+                },
+              },
+            },
+          });
+          console.log(`  ${type}: ACCEPTED`);
+          if (r?.data?.id && !DRY) await api('DELETE', `/v1/appScreenshotSets/${r.data.id}`);
+        } catch (e) {
+          console.log(`  ${type}: ${(e as Error).message.replace(/^POST \S+ → /, '')}`);
+        }
+      }
+    }
+    return;
+  }
+
+  const duoType = args['duo-type']?.trim();
+  if (duoType) {
+    console.log(`\nScreenshots (iPhone Duo, ${duoType})`);
+    for (const [locale, t] of texts) {
+      const localization = localizationFor.get(locale);
+      if (!localization || localization.id === 'dry-run') continue;
+      await attempt(`Duo screenshots ${locale}`, () =>
+        uploadScreenshots(
+          localization,
+          locale,
+          join(ROOT, 'store/screenshots/final/ios-duo', t.lang),
+          duoType,
+        ),
+      );
+    }
+  }
 
   if (!args['no-screenshots']) {
     console.log('\nScreenshots (iPhone 6.9")');

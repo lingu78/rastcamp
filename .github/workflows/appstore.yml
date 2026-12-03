@@ -16,6 +16,14 @@ on:
         description: Upload the screenshots too (replaces the ones there)
         type: boolean
         default: true
+      probe:
+        description: Only list the screenshot sets and try display type names for iPhone Duo
+        type: boolean
+        default: false
+      duo_type:
+        description: Also upload the iPhone Duo screenshots with this display type (from a probe)
+        type: string
+        default: ''
 
 permissions:
   contents: read
@@ -50,3 +58,5 @@ jobs:
           node scripts/appstore-connect.ts
           ${{ inputs.dry_run && '--dry-run' || '' }}
           ${{ !inputs.screenshots && '--no-screenshots' || '' }}
+          ${{ inputs.probe && '--probe' || '' }}
+          ${{ inputs.duo_type && format('--duo-type={0}', inputs.duo_type) || '' }}
