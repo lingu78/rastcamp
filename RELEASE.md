@@ -117,7 +117,9 @@ och det senaste bygget är färdigbehandlat under TestFlight.
 - versionen: versionsnummer från `app.json`, släpps direkt efter godkännande, copyright (om
   variabeln finns), det senaste färdiga bygget
 - App Review: anteckningarna i `store/apple-review-notes.md`, ingen inloggning krävs
-- skärmdumpar för iPhone 6,9" (`store/screenshots/final/ios/<språk>/`, i ordning `01`–`06`)
+- skärmdumpar för iPhone 6,9" (`store/screenshots/final/ios/<språk>/`) och iPhone Duo
+  (`store/screenshots/final/ios-duo/<språk>/`, skärmtypen `APP_IPHONE_DUO`), i ordning `01`–`06`;
+  Duo-bilderna ger märket "optimerad för iPhone Duo" och krävs för alla inskick från april 2027
 
 Kör gärna först med _dry_run_ för att se vad som ändras. Loggen avslutas med det som återstår.
 
@@ -127,13 +129,9 @@ Kör gärna först med _dry_run_ för att se vad som ändras. Loggen avslutas me
    (`store/apple-privacy.md`).
 2. **Pricing and Availability**: _Free_, alla länder (eller minst Sverige, Norge, Finland,
    Danmark).
-3. **iOS App 1.0** → **Screenshots → iPhone Duo**, per språk: dra in `01`–`06` från
-   `store/screenshots/final/ios-duo/<sv|nb|en>/` (1398×2034, yttre skärmen; API:t har ingen
-   skärmtyp för iPhone Duo än). Ger märket "optimerad för iPhone Duo"; krävs för alla inskick från
-   april 2027. Granska med förhandsvisningen.
-4. **App Review Information**: kontaktuppgifter (namn, telefon, e-post). **Copyright** om
+3. **App Review Information**: kontaktuppgifter (namn, telefon, e-post). **Copyright** om
    variabeln inte är satt.
-5. **Add for Review → Submit to App Review**. Granskningen tar oftast 1–2 dygn; du får mejl.
+4. **Add for Review → Submit to App Review**. Granskningen tar oftast 1–2 dygn; du får mejl.
    Blir den avvisad: klistra in Apples meddelande här i chatten.
 
 ---

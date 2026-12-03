@@ -346,6 +346,9 @@ ur Apples OpenAPI-specifikation 4.6.1, 19 nov 2026) utan fastlane – inga nya b
   (`APP_IPHONE_67`, "iPhone with Dynamic Island (large display)") ersätts i filordning och
   skriptet väntar på Apples behandling och rapporterar avvisade bilder.
 - **Inte via API:t** (finns inte i specifikationen): App Privacy, pris och tillgänglighet,
-  kontaktuppgifter för granskningen, iPhone Duo-bilder (ingen `ScreenshotDisplayType` för Duo än)
-  och själva inskicket. Inskicket ska ändå vara Linus knapptryck.
+  kontaktuppgifter för granskningen och själva inskicket. Inskicket ska ändå vara Linus knapptryck.
+- **iPhone Duo-bilder:** specifikationen saknar en skärmtyp för Duo, men API:t tar emot
+  `APP_IPHONE_DUO` (hittat med `--probe` 2026-12-03; felmeddelandet för ogiltiga värden listar
+  den). Arbetsflödet laddar upp Duo-bilderna med den typen som standard. Linus fick "File
+  dimensions are invalid" när han drog in bilderna för hand, troligen i fel fack.
 - `--dry-run` läser bara och visar vad som skulle ändras.
