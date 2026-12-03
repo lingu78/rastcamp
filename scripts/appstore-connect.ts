@@ -8,13 +8,17 @@
  *   - Screenshots for "iPhone with Dynamic Island (large display)" (APP_IPHONE_67) per language,
  *     replacing what is there, in file order
  *
+ *   - With --duo-type=APP_IPHONE_DUO: the iPhone Duo screenshots (store/screenshots/final/ios-duo).
+ *     The type is missing from the API spec 4.6.1 but accepted (found with --probe, 2026-12-03).
+ *
  * Not available in the App Store Connect API (Dec 2026, spec 4.6.1), so done in the web UI:
- * App Privacy, pricing and availability, review contact details, iPhone Duo screenshots, and
- * the final "Add for Review".
+ * App Privacy, pricing and availability, review contact details and the final "Add for Review".
  *
  *   ASC_KEY_ID=… ASC_ISSUER_ID=… ASC_KEY_P8="$(cat AuthKey.p8)" node scripts/appstore-connect.ts
  *   … --dry-run          read only; print what would change
  *   … --no-screenshots   texts only
+ *   … --probe            list the screenshots there; try display type names for iPhone Duo
+ *   … --creative         product page header and search results images (store/art/, iOS 27)
  *
  * Optional: ASC_COPYRIGHT (e.g. "2026 Jane Doe").
  */
@@ -32,6 +36,17 @@ const SUPPORT_URL = 'https://lingu78.github.io/rastcamp/support/';
 const MARKETING_URL = 'https://lingu78.github.io/rastcamp/';
 const PRIVACY_URL = 'https://lingu78.github.io/rastcamp/privacy/';
 const DISPLAY_TYPE = 'APP_IPHONE_67'; // "iPhone with Dynamic Island (large display)": 1320×2868
+/** Guesses for iPhone Duo (not in the API spec 4.6.1): by name and by display size (7.6", 5.4"). */
+const DUO_CANDIDATES = [
+  'APP_IPHONE_DUO',
+  'APP_IPHONE_DUO_INNER',
+  'APP_IPHONE_DUO_OUTER',
+  'APP_IPHONE_76',
+  'APP_IPHONE_54',
+  'APP_IPHONE_FOLD',
+  'APP_IPHONE_FOLDABLE',
+  'APP_IPHONE_69',
+];
 const EDITABLE = new Set([
   'PREPARE_FOR_SUBMISSION',
   'DEVELOPER_REJECTED',
@@ -43,6 +58,12 @@ const { values: args } = parseArgs({
   options: {
     'dry-run': { type: 'boolean', default: false },
     'no-screenshots': { type: 'boolean', default: false },
+    // List the screenshot sets per language and try display type names for iPhone Duo.
+    probe: { type: 'boolean', default: false },
+    // Upload store/screenshots/final/ios-duo/ with this display type (found by --probe).
+    'duo-type': { type: 'string' },
+    // Product page header and search results images (store/art/, iOS 27 creative assets).
+    creative: { type: 'boolean', default: false },
   },
 });
 const DRY = args['dry-run'];
@@ -129,7 +150,8 @@ async function upsertLocalization(
       data: { type, id: existing.id, attributes },
     });
     console.log(`  ${locale}: updated`);
-    return r?.data ?? existing;
+    // A dry run keeps the real id, so the screenshot sets can still be read.
+    return DRY ? existing : (r?.data ?? existing);
   }
   const r = await api('POST', `/v1/${type}`, {
     data: {
@@ -195,16 +217,21 @@ const AGE_RATING = {
 
 // --- Screenshots ----------------------------------------------------------------------------
 
-async function uploadScreenshots(localization: Resource, locale: string, dir: string) {
+async function uploadScreenshots(
+  localization: Resource,
+  locale: string,
+  dir: string,
+  displayType: string = DISPLAY_TYPE,
+) {
   const files = (await readdir(dir)).filter((f) => f.endsWith('.png')).sort();
   if (files.length === 0) throw new Error(`no screenshots in ${dir}`);
   const sets = await get(`/v1/appStoreVersionLocalizations/${localization.id}/appScreenshotSets`);
-  let set = sets.find((s) => s.attributes?.screenshotDisplayType === DISPLAY_TYPE);
+  let set = sets.find((s) => s.attributes?.screenshotDisplayType === displayType);
   if (!set) {
     const r = await api('POST', '/v1/appScreenshotSets', {
       data: {
         type: 'appScreenshotSets',
-        attributes: { screenshotDisplayType: DISPLAY_TYPE },
+        attributes: { screenshotDisplayType: displayType },
         relationships: {
           appStoreVersionLocalization: {
             data: { type: 'appStoreVersionLocalizations', id: localization.id },
@@ -282,6 +309,97 @@ async function uploadScreenshots(localization: Resource, locale: string, dir: st
     await new Promise((r) => setTimeout(r, 5000));
   }
   console.log(`  ${locale}: uploaded; Apple is still processing`);
+}
+
+// --- Creative assets (iOS 27 product page header and search results) -----------------------
+
+/**
+ * Uploads an image to the app's Asset Library, or reuses the one uploaded earlier from the same
+ * file (the reference name carries a hash of the file). Returns the image id.
+ */
+async function libraryImage(libraryId: string, file: string, name: string): Promise<string> {
+  const bytes = await readFile(file);
+  const hash = createHash('md5').update(bytes).digest('hex').slice(0, 10);
+  const referenceName = `${name}-${hash}`;
+  const existing = (await get(`/v1/appAssetLibraries/${libraryId}/images?limit=200`)).find(
+    (i) =>
+      i.attributes?.referenceName === referenceName &&
+      !['FAILED', 'ARCHIVED'].includes(i.attributes?.state),
+  );
+  if (existing) {
+    console.log(`  ${referenceName}: already in the library (${existing.attributes?.state})`);
+    return existing.id;
+  }
+  const fileName = file.split('/').pop()!;
+  const created = await api('POST', '/v1/appAssetLibraryImages', {
+    data: {
+      type: 'appAssetLibraryImages',
+      attributes: { category: 'CREATIVE_ASSETS', fileName, fileSize: bytes.length, referenceName },
+      relationships: { assetLibrary: { data: { type: 'appAssetLibraries', id: libraryId } } },
+    },
+  });
+  if (DRY) return 'dry-run';
+  const image = created.data as Resource;
+  for (const op of image.attributes?.uploadOperations ?? []) {
+    const headers = Object.fromEntries(
+      (op.requestHeaders ?? []).map((h: { name: string; value: string }) => [h.name, h.value]),
+    );
+    const res = await fetch(op.url, {
+      method: op.method,
+      headers,
+      body: bytes.subarray(op.offset, op.offset + op.length),
+    });
+    if (!res.ok) throw new Error(`upload of ${fileName} → ${res.status}`);
+  }
+  await api('PATCH', `/v1/appAssetLibraryImages/${image.id}`, {
+    data: { type: 'appAssetLibraryImages', id: image.id, attributes: { uploaded: true } },
+  });
+  for (let i = 0; i < 60; i++) {
+    const [current] = await get(`/v1/appAssetLibraryImages/${image.id}`);
+    const state = current?.attributes?.state as string | undefined;
+    if (state === 'FAILED') {
+      throw new Error(
+        `Apple rejected ${fileName}: ${JSON.stringify(current?.attributes?.stateDetails)}`,
+      );
+    }
+    if (state && !['AWAITING_UPLOAD', 'UPLOAD_COMPLETE'].includes(state)) {
+      console.log(`  ${referenceName}: uploaded (${state})`);
+      return image.id;
+    }
+    await new Promise((r) => setTimeout(r, 5000));
+  }
+  console.log(`  ${referenceName}: uploaded; Apple is still processing`);
+  return image.id;
+}
+
+/** Puts an image in one placement of a language, replacing what is there. */
+async function place(
+  imageId: string,
+  placementType: string,
+  localization: Resource,
+  locale: string,
+) {
+  if (localization.id === 'dry-run' || imageId === 'dry-run') {
+    console.log(`  ${locale}: would set ${placementType}`);
+    return;
+  }
+  const current = await get(
+    `/v1/appStoreVersionLocalizations/${localization.id}/placements?filter[placementType]=${placementType}&limit=50`,
+  );
+  for (const old of current) await api('DELETE', `/v1/appAssetLibraryPlacements/${old.id}`);
+  await api('POST', '/v1/appAssetLibraryPlacements', {
+    data: {
+      type: 'appAssetLibraryPlacements',
+      attributes: { placementType, placementGroup: 'DEFAULT_PROFILE' },
+      relationships: {
+        image: { data: { type: 'appAssetLibraryImages', id: imageId } },
+        appStoreVersionLocalization: {
+          data: { type: 'appStoreVersionLocalizations', id: localization.id },
+        },
+      },
+    },
+  });
+  console.log(`  ${locale}: ${placementType} set`);
 }
 
 // --- Main -----------------------------------------------------------------------------------
@@ -401,8 +519,23 @@ async function main() {
     );
     const attributes = { demoAccountRequired: false, notes };
     if (detail) {
+      const a = detail.attributes ?? {};
+      if (a.notes === notes && a.demoAccountRequired === false) {
+        console.log('  App Review: notes unchanged');
+        return;
+      }
+      // Apple wants the contact fields with every update; send back what is there.
+      const contact = Object.fromEntries(
+        ['contactFirstName', 'contactLastName', 'contactPhone', 'contactEmail']
+          .filter((k) => a[k])
+          .map((k) => [k, a[k]]),
+      );
       await api('PATCH', `/v1/appStoreReviewDetails/${detail.id}`, {
-        data: { type: 'appStoreReviewDetails', id: detail.id, attributes },
+        data: {
+          type: 'appStoreReviewDetails',
+          id: detail.id,
+          attributes: { ...contact, ...attributes },
+        },
       });
     } else {
       await api('POST', '/v1/appStoreReviewDetails', {
@@ -428,11 +561,122 @@ async function main() {
     console.log(`  build: ${versionString} (${build.attributes?.version})`);
   });
 
+  if (args.probe) {
+    // Apple's own specs for the product page header and search results assets.
+    await attempt('Asset library reference data', async () => {
+      const ref = await api(
+        'GET',
+        '/v1/appAssetLibraryRefData?filter[placementTypes]=PRODUCT_PAGE_HEADER_ASSET,APP_STORE_SEARCH_RESULTS_ASSET',
+      );
+      console.log('\nAsset library reference data (header, search results):');
+      console.log(JSON.stringify(ref?.data, null, 1));
+      const library = await api('GET', `/v1/apps/${appId}/assetLibrary`);
+      console.log(`Asset library: ${library?.data?.id}`);
+      const placements = await get(
+        `/v1/appStoreVersionLocalizations/${localizationFor.get('sv')?.id}/placements?limit=50`,
+      );
+      console.log(
+        `Placements on sv: ${placements.map((x) => `${x.attributes?.placementType}/${x.attributes?.placementGroup} (${x.attributes?.state})`).join(', ') || '–'}`,
+      );
+    });
+    console.log('\nScreenshots in App Store Connect, per language and display type:');
+    let hasDuo = false;
+    for (const [locale, loc] of localizationFor) {
+      if (loc.id === 'dry-run') continue;
+      const sets = await get(`/v1/appStoreVersionLocalizations/${loc.id}/appScreenshotSets`);
+      if (sets.length === 0) console.log(`  ${locale}: –`);
+      for (const set of sets) {
+        const type = set.attributes?.screenshotDisplayType as string;
+        hasDuo ||= type === 'APP_IPHONE_DUO';
+        const shots = await get(`/v1/appScreenshotSets/${set.id}/appScreenshots?limit=50`);
+        const files = shots
+          .map((x) => `${x.attributes?.fileName} (${x.attributes?.assetDeliveryState?.state})`)
+          .join(', ');
+        console.log(`  ${locale} ${type}: ${shots.length} – ${files}`);
+      }
+    }
+    const sv = localizationFor.get('sv');
+    if (sv && sv.id !== 'dry-run' && !hasDuo) {
+      console.log(
+        '\nTrying display type names for iPhone Duo (an empty test set is removed again):',
+      );
+      for (const type of DUO_CANDIDATES) {
+        try {
+          const r = await api('POST', '/v1/appScreenshotSets', {
+            data: {
+              type: 'appScreenshotSets',
+              attributes: { screenshotDisplayType: type },
+              relationships: {
+                appStoreVersionLocalization: {
+                  data: { type: 'appStoreVersionLocalizations', id: sv.id },
+                },
+              },
+            },
+          });
+          console.log(`  ${type}: ACCEPTED`);
+          if (r?.data?.id && !DRY) await api('DELETE', `/v1/appScreenshotSets/${r.data.id}`);
+        } catch (e) {
+          console.log(`  ${type}: ${(e as Error).message.replace(/^POST \S+ → /, '')}`);
+        }
+      }
+    }
+    return;
+  }
+
+  if (args.creative) {
+    console.log('\nProduct page header and search results images (store/art/)');
+    await attempt('Creative assets', async () => {
+      const library = await api('GET', `/v1/apps/${appId}/assetLibrary`);
+      const libraryId = library?.data?.id as string;
+      if (!libraryId) throw new Error('no Asset Library for the app');
+      const header = await libraryImage(
+        libraryId,
+        join(ROOT, 'store/art/header.png'),
+        'rastcamp-header',
+      );
+      const search: Record<string, string> = {};
+      for (const lang of ['sv', 'nb', 'en'] as const) {
+        search[lang] = await libraryImage(
+          libraryId,
+          join(ROOT, 'store/art', `search-${lang}.png`),
+          `rastcamp-search-${lang}`,
+        );
+      }
+      for (const [locale, t] of texts) {
+        const localization = localizationFor.get(locale);
+        if (!localization) continue;
+        await place(header, 'PRODUCT_PAGE_HEADER_ASSET', localization, locale);
+        await place(search[t.lang]!, 'APP_STORE_SEARCH_RESULTS_ASSET', localization, locale);
+      }
+    });
+  }
+
+  const duoType = args['duo-type']?.trim();
+  if (duoType) {
+    console.log(`\nScreenshots (iPhone Duo, ${duoType})`);
+    for (const [locale, t] of texts) {
+      const localization = localizationFor.get(locale);
+      if (!localization || localization.id === 'dry-run') continue;
+      await attempt(`Duo screenshots ${locale}`, () =>
+        uploadScreenshots(
+          localization,
+          locale,
+          join(ROOT, 'store/screenshots/final/ios-duo', t.lang),
+          duoType,
+        ),
+      );
+    }
+  }
+
   if (!args['no-screenshots']) {
     console.log('\nScreenshots (iPhone 6.9")');
     for (const [locale, t] of texts) {
       const localization = localizationFor.get(locale);
       if (!localization) continue;
+      if (localization.id === 'dry-run') {
+        console.log(`  ${locale}: would upload ${t.lang}/01–06 to the new language`);
+        continue;
+      }
       await attempt(`Screenshots ${locale}`, () =>
         uploadScreenshots(localization, locale, join(ROOT, 'store/screenshots/final/ios', t.lang)),
       );
@@ -443,7 +687,9 @@ async function main() {
   console.log('  App Privacy → "No, we do not collect data" → Publish');
   console.log('  Pricing and Availability → Free, all countries');
   console.log('  App Review Information → contact name, phone, e-mail');
-  console.log('  Screenshots → iPhone Duo: store/screenshots/final/ios-duo/<sv|nb|en>/');
+  if (!duoType) {
+    console.log('  Screenshots → iPhone Duo: run with --duo-type=APP_IPHONE_DUO');
+  }
   if (!copyright) console.log('  Version → Copyright (or set the ASC_COPYRIGHT variable)');
   console.log('  Add for Review → Submit to App Review');
   if (warnings.length > 0) {
