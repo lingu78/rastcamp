@@ -129,7 +129,8 @@ async function upsertLocalization(
       data: { type, id: existing.id, attributes },
     });
     console.log(`  ${locale}: updated`);
-    return r?.data ?? existing;
+    // A dry run keeps the real id, so the screenshot sets can still be read.
+    return DRY ? existing : (r?.data ?? existing);
   }
   const r = await api('POST', `/v1/${type}`, {
     data: {
@@ -433,6 +434,10 @@ async function main() {
     for (const [locale, t] of texts) {
       const localization = localizationFor.get(locale);
       if (!localization) continue;
+      if (localization.id === 'dry-run') {
+        console.log(`  ${locale}: would upload ${t.lang}/01–06 to the new language`);
+        continue;
+      }
       await attempt(`Screenshots ${locale}`, () =>
         uploadScreenshots(localization, locale, join(ROOT, 'store/screenshots/final/ios', t.lang)),
       );
