@@ -17,13 +17,13 @@ on:
         type: boolean
         default: true
       probe:
-        description: Only list the screenshot sets and try display type names for iPhone Duo
+        description: Only list the screenshots there (and look for an iPhone Duo display type)
         type: boolean
         default: false
       duo_type:
         description: Also upload the iPhone Duo screenshots with this display type (from a probe)
         type: string
-        default: ''
+        default: APP_IPHONE_DUO
 
 permissions:
   contents: read

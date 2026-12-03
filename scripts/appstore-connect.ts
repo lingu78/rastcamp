@@ -8,13 +8,16 @@
  *   - Screenshots for "iPhone with Dynamic Island (large display)" (APP_IPHONE_67) per language,
  *     replacing what is there, in file order
  *
+ *   - With --duo-type=APP_IPHONE_DUO: the iPhone Duo screenshots (store/screenshots/final/ios-duo).
+ *     The type is missing from the API spec 4.6.1 but accepted (found with --probe, 2026-12-03).
+ *
  * Not available in the App Store Connect API (Dec 2026, spec 4.6.1), so done in the web UI:
- * App Privacy, pricing and availability, review contact details, iPhone Duo screenshots, and
- * the final "Add for Review".
+ * App Privacy, pricing and availability, review contact details and the final "Add for Review".
  *
  *   ASC_KEY_ID=… ASC_ISSUER_ID=… ASC_KEY_P8="$(cat AuthKey.p8)" node scripts/appstore-connect.ts
  *   … --dry-run          read only; print what would change
  *   … --no-screenshots   texts only
+ *   … --probe            list the screenshots there; try display type names for iPhone Duo
  *
  * Optional: ASC_COPYRIGHT (e.g. "2026 Jane Doe").
  */
@@ -422,8 +425,23 @@ async function main() {
     );
     const attributes = { demoAccountRequired: false, notes };
     if (detail) {
+      const a = detail.attributes ?? {};
+      if (a.notes === notes && a.demoAccountRequired === false) {
+        console.log('  App Review: notes unchanged');
+        return;
+      }
+      // Apple wants the contact fields with every update; send back what is there.
+      const contact = Object.fromEntries(
+        ['contactFirstName', 'contactLastName', 'contactPhone', 'contactEmail']
+          .filter((k) => a[k])
+          .map((k) => [k, a[k]]),
+      );
       await api('PATCH', `/v1/appStoreReviewDetails/${detail.id}`, {
-        data: { type: 'appStoreReviewDetails', id: detail.id, attributes },
+        data: {
+          type: 'appStoreReviewDetails',
+          id: detail.id,
+          attributes: { ...contact, ...attributes },
+        },
       });
     } else {
       await api('POST', '/v1/appStoreReviewDetails', {
@@ -450,16 +468,24 @@ async function main() {
   });
 
   if (args.probe) {
-    console.log('\nScreenshot sets per language (display types App Store Connect has):');
+    console.log('\nScreenshots in App Store Connect, per language and display type:');
+    let hasDuo = false;
     for (const [locale, loc] of localizationFor) {
       if (loc.id === 'dry-run') continue;
       const sets = await get(`/v1/appStoreVersionLocalizations/${loc.id}/appScreenshotSets`);
-      console.log(
-        `  ${locale}: ${sets.map((x) => x.attributes?.screenshotDisplayType).join(', ') || '–'}`,
-      );
+      if (sets.length === 0) console.log(`  ${locale}: –`);
+      for (const set of sets) {
+        const type = set.attributes?.screenshotDisplayType as string;
+        hasDuo ||= type === 'APP_IPHONE_DUO';
+        const shots = await get(`/v1/appScreenshotSets/${set.id}/appScreenshots?limit=50`);
+        const files = shots
+          .map((x) => `${x.attributes?.fileName} (${x.attributes?.assetDeliveryState?.state})`)
+          .join(', ');
+        console.log(`  ${locale} ${type}: ${shots.length} – ${files}`);
+      }
     }
     const sv = localizationFor.get('sv');
-    if (sv && sv.id !== 'dry-run') {
+    if (sv && sv.id !== 'dry-run' && !hasDuo) {
       console.log(
         '\nTrying display type names for iPhone Duo (an empty test set is removed again):',
       );
@@ -522,7 +548,9 @@ async function main() {
   console.log('  App Privacy → "No, we do not collect data" → Publish');
   console.log('  Pricing and Availability → Free, all countries');
   console.log('  App Review Information → contact name, phone, e-mail');
-  console.log('  Screenshots → iPhone Duo: store/screenshots/final/ios-duo/<sv|nb|en>/');
+  if (!duoType) {
+    console.log('  Screenshots → iPhone Duo: run with --duo-type=APP_IPHONE_DUO');
+  }
   if (!copyright) console.log('  Version → Copyright (or set the ASC_COPYRIGHT variable)');
   console.log('  Add for Review → Submit to App Review');
   if (warnings.length > 0) {
