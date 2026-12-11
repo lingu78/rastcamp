@@ -125,6 +125,11 @@ och det senaste bygget är färdigbehandlat under TestFlight.
 
 Kör gärna först med _dry_run_ för att se vad som ändras. Loggen avslutas med det som återstår.
 
+**Nästa version (uppdatering):** höj `version` i `app.json` (t.ex. 1.0.1), bygg via _Actions → EAS_,
+kör sedan 5.2. Arbetsflödet skapar den nya versionen i App Store Connect och stoppar om versionen
+redan finns där. App Privacy, pris och kontaktuppgifter följer med från förra versionen, så av 5.3
+återstår bara steg 4.
+
 **5.3 Det som Apples API saknar – i App Store Connect:**
 
 1. **App Privacy** → _Get Started_ → _No, we do not collect data from this app_ → _Publish_

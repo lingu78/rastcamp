@@ -164,9 +164,17 @@ Definition of done: _iOS-bygge i TestFlight._ (Android-bygge i Internal testing 
 - [ ] iPhone Duo-bilder från den inre skärmen (2007×2853): simulatorn startar ihopfälld; kräver att den kan fällas upp från kommandoraden
 - [x] Arbetsflödet _App Store Connect_ (`scripts/appstore-connect.ts`) fyller i texter, kategorier, åldersgräns, version, granskningsanteckningar, bygge och 6,9"-bilderna från repot (DECISIONS §22)
 - [x] API-nyckel för App Store Connect som GitHub-hemligheter (RELEASE steg 5.1); arbetsflödet kört 2026-12-03: texter på svenska, norska, engelska (UK, USA), kategorier, åldersgräns, version 1.0.0 med build 11, granskningsanteckningar och 48 bilder (6,9" och iPhone Duo, `APP_IPHONE_DUO`) ifyllda i App Store Connect
-- [ ] 🔑 Inskick: App Privacy, pris, kontaktuppgifter, copyright och Submit i App Store Connect (RELEASE steg 5.3)
-- [ ] Integritetspolicyn (senaste sökval sparas lokalt) och supportsidan publiceras från `main`: efter sammanslagning, _Actions → Data → Run workflow_ på `main` med _site_only_ (bara sidorna, utan nytt databygge)
+- [x] 🔑 Inskick: App Privacy, pris, kontaktuppgifter, copyright och Submit i App Store Connect (RELEASE steg 5.3). **Version 1.0.0 är publicerad i App Store** (bekräftat av Linus 2026-12-11)
+- [x] Integritetspolicyn (senaste sökval sparas lokalt) och supportsidan publicerade från `main` (Data-körningen 2026-12-02; `site/` har inte ändrats sedan dess)
 - [x] Dataflödet: tidsgräns 150 min för bygget (Geofabrik var långsamt 2026-12-02: körningen på `main` avbröts efter 60 min) och valet _site_only_
+
+## Efter lanseringen – 2026-12-11
+
+- [x] Månadens datakörning 2026-12-04 föll på ett tillfälligt nätverksfel mot Geofabrik; körd om för hand 2026-12-11 så att appen får decemberdata
+- [x] Expo SDK 58-patchar: expo 58.1.2, expo-router 58.0.35, expo-file-system 58.0.17, expo-status-bar 58.0.6
+- [x] Version 1.0.1 i `app.json` – nästa version att skicka in
+- [x] Arbetsflödet _App Store Connect_ klarar uppdateringar: skapar den nya versionen först (Apple skapar då en redigerbar appinformation), stoppar med ett tydligt fel om versionen i `app.json` redan finns, och provkörningen kraschar inte längre när versionen ännu inte finns
+- [ ] iOS build med 1.0.1 (_Actions → EAS_) och inskick: kör _App Store Connect_ och sedan _Add for Review → Submit_ (App Privacy, pris och kontaktuppgifter finns kvar från 1.0.0)
 
 ## Kända begränsningar i utvecklingsmiljön
 
