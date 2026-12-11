@@ -413,7 +413,34 @@ async function main() {
   const notes = parseReviewNotes(await readFile(join(ROOT, 'store/apple-review-notes.md'), 'utf8'));
   if (DRY) console.log('Dry run: nothing is changed.\n');
 
+  // The iOS version being prepared
+  const versions = await get(`/v1/apps/${appId}/appStoreVersions?filter[platform]=IOS&limit=20`);
+  let version = versions.find((v) => EDITABLE.has(v.attributes?.appVersionState));
+  const taken = versions.find((v) => v.attributes?.versionString === versionString);
+  if (!version && taken) {
+    throw new Error(
+      `Version ${versionString} is already in App Store Connect (${taken.attributes?.appVersionState}). ` +
+        'Raise "version" in app.json for the next release.',
+    );
+  }
+  if (!version) {
+    const r = await api('POST', '/v1/appStoreVersions', {
+      data: {
+        type: 'appStoreVersions',
+        attributes: { platform: 'IOS', versionString },
+        relationships: { app: { data: { type: 'apps', id: appId } } },
+      },
+    });
+    version = r.data as Resource;
+    console.log(`\nVersion ${versionString}: created`);
+  } else {
+    console.log(
+      `\nVersion ${version.attributes?.versionString} (${version.attributes?.appVersionState})`,
+    );
+  }
+
   // App information (shared by all versions)
+  // Created with a new version, so look it up after the version above.
   const infos = await get(`/v1/apps/${appId}/appInfos`);
   const info = infos.find((i) => i.attributes?.state !== 'READY_FOR_DISTRIBUTION') ?? infos[0];
   if (!info) throw new Error(`App ${appId} not found – check the key's access`);
@@ -452,24 +479,6 @@ async function main() {
     console.log('  age rating: questionnaire answered (none of it applies)');
   });
 
-  // The iOS version being prepared
-  const versions = await get(`/v1/apps/${appId}/appStoreVersions?filter[platform]=IOS&limit=20`);
-  let version = versions.find((v) => EDITABLE.has(v.attributes?.appVersionState));
-  if (!version) {
-    const r = await api('POST', '/v1/appStoreVersions', {
-      data: {
-        type: 'appStoreVersions',
-        attributes: { platform: 'IOS', versionString },
-        relationships: { app: { data: { type: 'apps', id: appId } } },
-      },
-    });
-    version = r.data as Resource;
-    console.log(`\nVersion ${versionString}: created`);
-  } else {
-    console.log(
-      `\nVersion ${version.attributes?.versionString} (${version.attributes?.appVersionState})`,
-    );
-  }
   const versionId = version.id;
   const copyright = process.env.ASC_COPYRIGHT?.trim();
   await attempt('Version', async () => {
@@ -490,9 +499,11 @@ async function main() {
     );
   });
 
-  const versionLocs = await get(
-    `/v1/appStoreVersions/${versionId}/appStoreVersionLocalizations?limit=50`,
-  );
+  // A dry run that would create the version has nothing to read yet.
+  const versionLocs =
+    versionId === 'dry-run'
+      ? []
+      : await get(`/v1/appStoreVersions/${versionId}/appStoreVersionLocalizations?limit=50`);
   const localizationFor = new Map<string, Resource>();
   for (const [locale, t] of texts) {
     await attempt(`Version texts ${locale}`, async () => {
